@@ -1,10 +1,10 @@
 /* Keeps the CrossCon27 guide working with no signal. The content stays encrypted in the
    cache too. Bump GUIDE_VERSION whenever guide.enc.json, guide.js, guide.css or index.html change. */
-var GUIDE_VERSION = "2";
+var GUIDE_VERSION = "4";
 var CACHE = "cc27-guide-v" + GUIDE_VERSION;
-var CORE = ["./", "index.html", "guide.css?v=2", "guide.js?v=1", "guide.enc.json?v=1", "../../images/favicon.png?v=6"];
-for (var i = 1; i <= 24; i++) CORE.push("img/icon-" + (i < 10 ? "0" : "") + i + ".png");
-["hero.webp", "qr-spotify.png", "qr-apple-music.png", "qr-iphone.png", "qr-android.png", "bag-bible.png", "bag-journal.png", "bag-bottle.png", "bag-snacks.png", "bag-layer.png", "bag-charger.png"].forEach(function (f) { CORE.push("img/" + f); });
+var CORE = ["./", "index.html", "guide.css?v=3", "guide.js?v=2", "guide.enc.json?v=2", "../../images/favicon.png?v=6"];
+for (var i = 1; i <= 24; i++) CORE.push("img/icon-" + (i < 10 ? "0" : "") + i + ".svg");
+["hero.svg", "qr-spotify.svg", "qr-apple-music.svg", "qr-iphone.svg", "qr-android.svg", "bag-bible.svg", "bag-journal.svg", "bag-bottle.svg", "bag-snacks.svg", "bag-layer.svg", "bag-charger.svg"].forEach(function (f) { CORE.push("img/" + f); });
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(CORE); }).then(function () { return self.skipWaiting(); }));

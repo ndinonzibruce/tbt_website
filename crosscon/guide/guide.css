@@ -408,7 +408,7 @@ li.solved { border-color: var(--green); background: #12301f; }
 .qr-row { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 1.2rem 0; padding: 0; }
 .qr-row a { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; text-decoration: none; color: var(--cream); background: var(--road-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 8px; height: 100%; }
 .qr-row a:hover { border-color: var(--mustard); }
-.qr-row img { width: 100%; max-width: 130px; height: auto; background: #fff; padding: 6px; border-radius: 8px; image-rendering: pixelated; }
+.qr-row img { width: 100%; max-width: 130px; height: auto; background: #fff; padding: 6px; border-radius: 8px; }
 .qr-row strong { font-size: .92rem; line-height: 1.2; }
 .closing { font-size: 1.2rem; font-weight: 600; margin-top: 1.4rem; }
 .gate-key { position: relative; }
