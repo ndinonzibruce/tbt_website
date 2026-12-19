@@ -112,7 +112,7 @@
   function init(root) {
     nav(root); countUp(root); countdown(root); clocks(root); routeList(root); schedule(root); moods(root);
     rooms(root); checklists(root); quizzes(root); games(root); hunt(root); saved(root); wordsearch(root);
-    unscramble(root); bingo(root); gate(root); offline();
+    unscramble(root); bingo(root); gate(root); themeSplit(root); notes(); offline();
     $("#signOut").addEventListener("click", function () { store.del("key"); location.reload(); });
   }
 
@@ -165,6 +165,44 @@
     }
     addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
     addEventListener("resize", onScroll); onScroll();
+  }
+
+  // ----- THIS DAY / THAT DAY split under the hero (decorative; the theme words come from the booklet) -----
+  function themeSplit(root) {
+    var billboard = $(".billboard", root); if (!billboard || $(".theme-split", root)) return;
+    var d = document.createElement("div"); d.className = "theme-split"; d.setAttribute("aria-hidden", "true");
+    d.innerHTML = '<div class="td">This<br>Day<small>a gift of mercy</small></div><div class="th">That<br>Day<small>face to face</small></div>';
+    billboard.parentNode.insertBefore(d, billboard.nextSibling);
+  }
+
+  // ----- notes: a notepad that lives on this phone -----
+  function notes() {
+    if ($("#notesFab")) return;
+    var fab = document.createElement("button"); fab.type = "button"; fab.id = "notesFab"; fab.className = "notes-fab"; fab.textContent = "Notes";
+    var sheet = document.createElement("div"); sheet.className = "notes-sheet"; sheet.hidden = true; sheet.setAttribute("role", "dialog"); sheet.setAttribute("aria-label", "Your notes");
+    sheet.innerHTML = '<div class="notes-card"><h2>Your notes</h2><p>Saved on this phone. Nobody else sees them.</p><textarea id="notesText" placeholder="One verse that stopped you. One thing to do this day. Who to tell."></textarea>' +
+      '<div class="notes-row"><button type="button" class="chip" data-add="Verse that stopped me: ">+ Verse</button><button type="button" class="chip" data-add="One thing to do this day: ">+ This day</button><button type="button" class="chip" data-add="Someone to tell: ">+ Who to tell</button></div>' +
+      '<div class="notes-row"><button type="button" class="chip chip-go" id="notesCopy">Copy</button><button type="button" class="chip" id="notesSave">Save as file</button><button type="button" class="chip" id="notesClose">Close</button></div><p class="notes-status" id="notesStatus" aria-live="polite"></p></div>';
+    document.body.appendChild(fab); document.body.appendChild(sheet);
+    var ta = $("#notesText", sheet), st = $("#notesStatus", sheet), t0;
+    ta.value = store.get("notes") || "";
+    ta.addEventListener("input", function () { clearTimeout(t0); t0 = setTimeout(function () { store.set("notes", ta.value); st.textContent = "Saved."; }, 300); });
+    function open() { sheet.hidden = false; document.body.style.overflow = "hidden"; ta.focus(); }
+    function close() { sheet.hidden = true; document.body.style.overflow = ""; fab.focus(); }
+    fab.addEventListener("click", open); $("#notesClose", sheet).addEventListener("click", close);
+    sheet.addEventListener("click", function (e) { if (e.target === sheet) close(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !sheet.hidden) close(); });
+    $$("[data-add]", sheet).forEach(function (b) {
+      b.addEventListener("click", function () { ta.value += (ta.value && !/\n$/.test(ta.value) ? "\n\n" : "") + b.getAttribute("data-add"); ta.focus(); store.set("notes", ta.value); });
+    });
+    $("#notesCopy", sheet).addEventListener("click", function () {
+      var done = function () { st.textContent = "Copied."; };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(done, function () { ta.select(); document.execCommand("copy"); done(); });
+      else { ta.select(); try { document.execCommand("copy"); done(); } catch (x) { st.textContent = "Select the text and copy it."; } }
+    });
+    $("#notesSave", sheet).addEventListener("click", function () {
+      var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([ta.value], { type: "text/plain" })); a.download = "crosscon27-notes.txt"; document.body.appendChild(a); a.click(); a.remove();
+    });
   }
 
   // ----- hero numbers -----
