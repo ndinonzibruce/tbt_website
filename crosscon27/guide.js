@@ -129,6 +129,21 @@
       a.addEventListener("click", function () { closeMenu(); });
       li.appendChild(a); list.appendChild(li);
     });
+    // quick-jump grid right under the hero, so the map is visible without opening the menu
+    var first = secs[0];
+    if (first && !$(".jump", root)) {
+      var jump = document.createElement("nav"); jump.className = "jump"; jump.setAttribute("aria-label", "Jump to a section");
+      jump.innerHTML = '<h2 class="jump-title">Where to?</h2><ol class="jump-grid"></ol>';
+      var grid = $("ol", jump);
+      secs.forEach(function (s) {
+        var kind = (s.className.match(/sign-(\w+)/) || [])[1] || "green", li = document.createElement("li"), a = document.createElement("a");
+        a.href = "#" + s.id; a.className = "jt jt-" + kind;
+        a.innerHTML = '<span class="jt-no">' + s.getAttribute("data-n") + '</span><img src="' + $(".exit-icon", s).getAttribute("src") + '" alt=""><span class="jt-txt"></span>';
+        a.lastChild.textContent = $("h2", s).textContent.replace(/:.*$/, "").toLowerCase().replace(/(^|\s|\()(\w)/g, function (m, p, c) { return p + c.toUpperCase(); }).replace(/ (A|An|At|By|In|Of|On|Or|Out|The|To|And|For)(?= )/g, function (m) { return m.toLowerCase(); }).replace(/\bCrosscon\b/, "CrossCon").replace(/^(\w)/, function (c) { return c.toUpperCase(); });
+        li.appendChild(a); grid.appendChild(li);
+      });
+      first.parentNode.insertBefore(jump, first);
+    }
     function openMenu() { menu.hidden = false; btn.setAttribute("aria-expanded", "true"); document.body.style.overflow = "hidden"; $("#menuClose").focus(); }
     function closeMenu() { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); document.body.style.overflow = ""; btn.focus(); }
     btn.addEventListener("click", openMenu); $("#menuClose").addEventListener("click", closeMenu);
