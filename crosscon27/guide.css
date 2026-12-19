@@ -426,8 +426,7 @@ li.solved { border-color: var(--green); background: #12301f; }
   .exit-icon { display: none; }
   th, td { padding: 10px 11px; }
   tbody th { width: 38%; }
-  .menu-btn span:last-child { display: none; }
-  .menu-btn { padding: 11px 13px; }
+  .menu-btn { padding: 9px 12px; }
 }
 @media print {
   .topbar, .menu, .gate, .confetti, .to-top, .chip, .tools { display: none !important; }
@@ -439,3 +438,18 @@ li.solved { border-color: var(--green); background: #12301f; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .gate-van { left: 10px; }
 }
+
+/* ---------- quick-jump grid under the hero ---------- */
+.jump { margin: 1.6rem 0 2rem; scroll-margin-top: 70px; }
+.jump-title { font-size: 1.05rem; letter-spacing: .12em; text-transform: uppercase; color: var(--mustard); margin: 0 0 10px; }
+.jump-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.jt { display: grid; grid-template-rows: auto 1fr; justify-items: center; align-content: start; gap: 6px; height: 100%; padding: 10px 6px 11px; text-align: center; text-decoration: none; color: var(--cream); border-radius: 12px; border: 2px solid rgba(244,237,217,.55); position: relative; transition: transform .15s, filter .15s; }
+.jt:hover, .jt:focus-visible { transform: translateY(-2px); filter: brightness(1.15); }
+.jt img { width: 30px; height: 30px; }
+.jt-no { position: absolute; top: 5px; left: 7px; font-family: var(--mono); font-weight: 700; font-size: .7rem; opacity: .85; }
+.jt-txt { font-weight: 800; font-size: .78rem; line-height: 1.2; overflow-wrap: anywhere; hyphens: auto; }
+.jt-green { background: #0f5c3b; } .jt-brown { background: #7f6000; } .jt-blue { background: #2f66a3; }
+.jt-yellow { background: #f2c230; color: #1c1600; border-color: rgba(28,22,0,.5); } .jt-yellow img { filter: brightness(0); opacity: .8; }
+@media (max-width: 760px) { .jump-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 380px) { .jump-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media print { .jump { display: none; } }
