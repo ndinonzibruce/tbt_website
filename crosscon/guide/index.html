@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>CrossCon27 Trip Guide — The Bible Talks</title>
+<meta name="description" content="The CrossCon27 trip guide for The Bible Talks group. Sign in to open it." />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="theme-color" content="#131417" />
+<link rel="canonical" href="https://tbtysu.org/crosscon/guide/" />
+<link rel="icon" type="image/png" href="../../images/favicon.png?v=6" />
+<link rel="apple-touch-icon" href="../../images/apple-touch-icon.png?v=6" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Overpass:ital,wght@0,400;0,600;0,800;0,900;1,400&family=Overpass+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="guide.css?v=2" />
+</head>
+<body class="is-locked">
+
+<!-- Sign-in. Everything past this screen is encrypted in guide.enc.json. -->
+<div id="gate" class="gate">
+  <div class="gate-card">
+    <div class="gate-sign">
+      <p class="gate-kicker">OLD NORTH CHURCH | THE BIBLE TALKS</p>
+      <h1>CROSSCON27<span>THE TRIP GUIDE</span></h1>
+    </div>
+    <form id="login" class="login" autocomplete="on" novalidate>
+      <p class="login-lead">Sign in to open your guide.</p>
+      <label for="u">Username</label>
+      <input id="u" name="username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" required />
+      <label for="p">Password</label>
+      <div class="pw">
+        <input id="p" name="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" required />
+        <button type="button" id="showpw" class="pw-toggle" aria-pressed="false">Show</button>
+      </div>
+      <label class="keep"><input id="keep" type="checkbox" checked /> <span>Keep me signed in on this device</span></label>
+      <button id="go" type="submit" class="go">Open the guide</button>
+      <p id="err" class="err" role="alert"></p>
+      <p class="help">Don't have the login yet? Ask Pastor Bruce, Olivia or Caleb, or check the group chat.</p>
+    </form>
+    <div class="gate-road" aria-hidden="true"><span class="gate-van"></span></div>
+    <p class="gate-back"><a href="/crosscon/">CrossCon at tbtysu.org</a></p>
+  </div>
+</div>
+
+<noscript><div class="noscript">This guide needs JavaScript to unlock. Turn it on in your browser settings, then reload.</div></noscript>
+
+<div id="app" hidden>
+  <div class="topbar" id="topbar">
+    <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menu"><span class="bars" aria-hidden="true"></span><span>Menu</span></button>
+    <p class="now" id="nowLabel" aria-live="off"></p>
+    <a class="to-top" href="#top" aria-label="Back to the top">Top</a>
+    <div class="road" aria-hidden="true"><i class="road-van" id="roadVan"></i></div>
+  </div>
+
+  <nav id="menu" class="menu" aria-label="Guide sections" hidden>
+    <div class="menu-inner">
+      <div class="menu-head">
+        <p class="menu-title">CROSSCON27 · THE TRIP GUIDE</p>
+        <button type="button" class="menu-close" id="menuClose">Close</button>
+      </div>
+      <ol class="menu-list" id="menuList"></ol>
+      <div class="menu-foot">
+        <p class="offline" id="offlineNote" hidden>Saved on this phone, so it still opens with no signal.</p>
+        <button type="button" class="chip" id="signOut">Sign out</button>
+      </div>
+    </div>
+  </nav>
+
+  <main id="guide" class="guide"></main>
+
+  <footer class="guide-foot">
+    <p>The Bible Talks at YSU · <a href="/crosscon/">CrossCon at tbtysu.org</a></p>
+  </footer>
+</div>
+
+<canvas id="confetti" class="confetti" aria-hidden="true"></canvas>
+<script src="guide.js?v=1" defer></script>
+</body>
+</html>

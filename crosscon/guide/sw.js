@@ -1,0 +1,30 @@
+/* Keeps the CrossCon27 guide working with no signal. The content stays encrypted in the
+   cache too. Bump GUIDE_VERSION whenever guide.enc.json, guide.js, guide.css or index.html change. */
+var GUIDE_VERSION = "2";
+var CACHE = "cc27-guide-v" + GUIDE_VERSION;
+var CORE = ["./", "index.html", "guide.css?v=2", "guide.js?v=1", "guide.enc.json?v=1", "../../images/favicon.png?v=6"];
+for (var i = 1; i <= 24; i++) CORE.push("img/icon-" + (i < 10 ? "0" : "") + i + ".png");
+["hero.webp", "qr-spotify.png", "qr-apple-music.png", "qr-iphone.png", "qr-android.png", "bag-bible.png", "bag-journal.png", "bag-bottle.png", "bag-snacks.png", "bag-layer.png", "bag-charger.png"].forEach(function (f) { CORE.push("img/" + f); });
+
+self.addEventListener("install", function (e) {
+  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(CORE); }).then(function () { return self.skipWaiting(); }));
+});
+self.addEventListener("activate", function (e) {
+  e.waitUntil(caches.keys().then(function (ks) {
+    return Promise.all(ks.filter(function (k) { return k.indexOf("cc27-guide-") === 0 && k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+  }).then(function () { return self.clients.claim(); }));
+});
+self.addEventListener("fetch", function (e) {
+  var req = e.request; if (req.method !== "GET") return;
+  var url = new URL(req.url);
+  var sameGuide = url.origin === location.origin && url.pathname.indexOf("/crosscon/guide/") === 0;
+  var fonts = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
+  if (!sameGuide && !fonts) return;
+  // Network first (so updates show up), cache when the network is gone.
+  e.respondWith(fetch(req).then(function (res) {
+    if (res && (res.ok || res.type === "opaque")) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); }); }
+    return res;
+  }).catch(function () {
+    return caches.match(req, { ignoreSearch: false }).then(function (hit) { return hit || caches.match(req, { ignoreSearch: true }) || (req.mode === "navigate" ? caches.match("index.html") : undefined); });
+  }));
+});
