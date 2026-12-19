@@ -110,7 +110,7 @@
 
   // ---------- init everything inside the unlocked guide ----------
   function init(root) {
-    nav(root); countUp(root); countdown(root); clocks(root); routeList(root); schedule(root); moods(root);
+    extras(root); nav(root); countUp(root); countdown(root); clocks(root); routeList(root); schedule(root); moods(root);
     rooms(root); checklists(root); quizzes(root); games(root); hunt(root); saved(root); wordsearch(root);
     unscramble(root); bingo(root); gate(root); themeSplit(root); notes(); offline();
     $("#signOut").addEventListener("click", function () { store.del("key"); location.reload(); });
@@ -165,6 +165,103 @@
     }
     addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
     addEventListener("resize", onScroll); onScroll();
+  }
+
+  // ======================================================================
+  // EXTRAS (added beyond the booklet): today's card, speakers, calendar file,
+  // share with QR, and a "take it home" card. All built here so the booklet
+  // text in the encrypted guide stays exactly as written.
+  // ======================================================================
+  var SPEAKERS = [
+    ["Ajay Thomas", "Session 1 · Thu Dec 31, 2:00 PM CT", "That Great Day: Judgment at the Throne"],
+    ["John Piper", "Session 2 · Thu Dec 31, 7:00 PM CT", "A Day in Eternity, then What Will Heaven Be Like?"],
+    ["John Musyimi", "Session 3 · Fri Jan 1, 9:30 AM CT", "On the church"],
+    ["Kevin DeYoung", "Session 3 · Fri Jan 1, 9:30 AM CT", "Unity, truth and love"],
+    ["Ryan Fullerton", "Session 4 · Fri Jan 1, 7:00 PM CT", "Investing This Day for That Day"],
+    ["David Platt", "Session 5 · Sat Jan 2, 1:00 PM CT", "Going to the ends of the earth (we stream it in the van)"]
+  ];
+  // Central Time is UTC-6 in January; the van leaves at 5:30 AM Eastern, which is 10:30 UTC.
+  var CAL = [
+    ["Vans leave Old North Church (5:30 AM ET sharp)", "2026-12-30T10:30:00Z", "2026-12-30T11:30:00Z"],
+    ["CROSS: Doors, check-in and exhibit hall open", "2026-12-31T16:00:00Z", "2026-12-31T17:00:00Z"],
+    ["CROSS Session 1: Ajay Thomas", "2026-12-31T20:00:00Z", "2026-12-31T22:45:00Z"],
+    ["CROSS Session 2: John Piper", "2027-01-01T01:00:00Z", "2027-01-01T03:30:00Z"],
+    ["CROSS partner events: Haystack Prayer Meeting and Radius training", "2027-01-01T03:45:00Z", "2027-01-01T04:45:00Z"],
+    ["CROSS New Year's Eve singing with the Worship Initiative", "2027-01-01T05:00:00Z", "2027-01-01T06:00:00Z"],
+    ["CROSS Session 3: John Musyimi and Kevin DeYoung", "2027-01-01T15:30:00Z", "2027-01-01T17:50:00Z"],
+    ["CROSS Breakouts (three slots)", "2027-01-01T19:30:00Z", "2027-01-01T22:30:00Z"],
+    ["CROSS Session 4: Ryan Fullerton", "2027-01-02T01:00:00Z", "2027-01-02T03:30:00Z"],
+    ["CROSS Hymn sing with Matt Boswell", "2027-01-02T03:30:00Z", "2027-01-02T04:30:00Z"],
+    ["CROSS Saturday breakouts (two slots), then we hit the road", "2027-01-02T14:30:00Z", "2027-01-02T17:30:00Z"],
+    ["CROSS Session 5: David Platt (livestream in the van)", "2027-01-02T19:00:00Z", "2027-01-02T21:30:00Z"]
+  ];
+  var DAILY = [
+    // [start date (local, yyyy-mm-dd), label, reference, verse, prompt]
+    ["2026-12-30", "Wednesday, Dec 30", "Psalm 90:12", "So teach us to number our days that we may get a heart of wisdom.", "If tomorrow weren't promised, what would you do differently on this drive?"],
+    ["2026-12-31", "Thursday, Dec 31", "Hebrews 9:27", "It is appointed for man to die once, and after that comes judgment.", "Which line from today's talks do you want to still be holding on Sunday?"],
+    ["2027-01-01", "Friday, Jan 1", "Psalm 118:24", "This is the day that the LORD has made; let us rejoice and be glad in it.", "What is one way to spend this day on that Day? Write it down before bed."],
+    ["2027-01-02", "Saturday, Jan 2", "Acts 1:8", "You will be my witnesses in Jerusalem and in all Judea and Samaria, and to the end of the earth.", "Who is one person at home you can tell what you heard this weekend?"]
+  ];
+  var PRETRIP = ["", "Before we go", "Psalm 90:12", "So teach us to number our days that we may get a heart of wisdom.", "Ask God for one thing you want to carry home from St. Louis, and write it down."];
+
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function todayStr() { var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function icsStamp(z) { return z.replace(/[-:]/g, ""); }
+  function esc(s) { var d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+
+  function makeSection(id, n, title, kind, label, bodyHtml) {
+    var s = document.createElement("section");
+    s.className = "exit sign-" + kind; s.id = id; s.setAttribute("data-n", n); s.setAttribute("data-title", title); s.style.setProperty("--label", '"' + label + '"');
+    s.innerHTML = '<header class="exit-head"><span class="shield">' + n + '</span><img class="exit-icon" src="img/icon-25.svg" width="40" height="40" alt=""><h2>' + esc(title) + '</h2></header><div class="exit-body">' + bodyHtml + '</div>';
+    return s;
+  }
+
+  function extras(root) {
+    if ($("#sExtras", root)) return;
+    // 1. today's card, right under the jump grid is added after nav builds it; so place before the first section
+    var first = $(".exit", root), today = todayStr(), d = DAILY.filter(function (x) { return x[0] === today; })[0] || PRETRIP;
+    var card = document.createElement("aside"); card.className = "daycard"; card.setAttribute("aria-label", "Today's card");
+    card.innerHTML = '<p class="dc-eyebrow">This day' + (d[1] ? " · " + esc(d[1]) : "") + '</p><blockquote><p>' + esc(d[3]) + '</p><cite>' + esc(d[2]) + ' (ESV)</cite></blockquote><p class="dc-prompt">' + esc(d[4]) + '</p><button type="button" class="chip" data-dc-note>Write it in Notes →</button>';
+    first.parentNode.insertBefore(card, first);
+    $("[data-dc-note]", card).addEventListener("click", function () {
+      var fab = $("#notesFab"); if (!fab) return; fab.click(); var ta = $("#notesText");
+      if (ta) { ta.value += (ta.value ? "\n\n" : "") + (d[1] || "Before we go") + ": " + d[4] + "\n"; store.set("notes", ta.value); ta.focus(); }
+    });
+
+    // 2. speakers, inside "What a day at CrossCon looks like"
+    var s08 = $("#s08 .exit-body", root);
+    if (s08) {
+      var sp = document.createElement("div"); sp.className = "speakers";
+      sp.innerHTML = '<h3>Who is speaking</h3><ul class="sp-grid">' + SPEAKERS.map(function (x) {
+        var init = x[0].split(" ").map(function (w) { return w.charAt(0); }).join("");
+        return '<li class="sp"><span class="sp-mono" aria-hidden="true">' + init + '</span><b>' + esc(x[0]) + '</b><span class="sp-when">' + esc(x[1]) + '</span><span class="sp-talk">' + esc(x[2]) + '</span></li>';
+      }).join("") + '</ul><p class="note"><em>Times are Central. Details come from the schedule above.</em></p>';
+      s08.appendChild(sp);
+    }
+
+    // 3. extras section at the end: calendar, share + QR, take it home
+    var body = '<div class="xt-block"><h3>Put it in your calendar</h3><p>One file with the van departure and every session, in your phone\'s own time zone.</p><button type="button" class="chip chip-go" id="calBtn">Save to my calendar →</button></div>' +
+      '<div class="xt-block xt-share"><h3>Send it to a friend</h3><p>Scan from another phone, or send the link. They\'ll need the login from Pastor Bruce, Olivia or Caleb.</p>' +
+      '<div class="xt-qr"><img src="img/qr-guide.svg" width="140" height="140" alt="QR code for tbtysu.org/crosscon27"><div><p class="xt-url">tbtysu.org/crosscon27</p><button type="button" class="chip" id="shareBtn">Share the link</button> <span class="xt-ok" id="shareOk" aria-live="polite"></span></div></div></div>' +
+      '<div class="xt-block"><h3>Take it home</h3><p>Fill this in on the ride back. It saves on this phone.</p><ul class="xt-home">' +
+      '<li><label>One thing I will do this day<input type="text" class="line-in" data-save="home-do" maxlength="140" autocomplete="off"></label></li>' +
+      '<li><label>Who I will tell<input type="text" class="line-in" data-save="home-who" maxlength="80" autocomplete="off"></label></li>' +
+      '<li><label>The verse I am carrying<input type="text" class="line-in" data-save="home-verse" maxlength="140" autocomplete="off"></label></li></ul></div>';
+    var sec = makeSection("sExtras", "+", "Take it with you", "brown", "EXTRAS", body);
+    var last = $$(".exit", root).pop(); last.parentNode.insertBefore(sec, last.nextSibling);
+
+    $("#calBtn", sec).addEventListener("click", function () {
+      var L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//The Bible Talks//CrossCon27//EN", "CALSCALE:GREGORIAN"];
+      CAL.forEach(function (e, i) { L.push("BEGIN:VEVENT", "UID:cc27-" + i + "@tbtysu.org", "DTSTAMP:20261219T000000Z", "DTSTART:" + icsStamp(e[1]), "DTEND:" + icsStamp(e[2]), "SUMMARY:" + e[0].replace(/,/g, "\\,"), "END:VEVENT"); });
+      L.push("END:VCALENDAR");
+      var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([L.join("\r\n")], { type: "text/calendar" })); a.download = "crosscon27.ics"; document.body.appendChild(a); a.click(); a.remove();
+    });
+    $("#shareBtn", sec).addEventListener("click", function () {
+      var url = "https://tbtysu.org/crosscon27/", ok = $("#shareOk", sec);
+      if (navigator.share) navigator.share({ title: "CrossCon27 Trip Guide", text: "The CrossCon27 trip guide", url: url }).catch(function () {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { ok.textContent = "Link copied."; });
+      else ok.textContent = url;
+    });
   }
 
   // ----- THIS DAY / THAT DAY split under the hero (decorative; the theme words come from the booklet) -----
