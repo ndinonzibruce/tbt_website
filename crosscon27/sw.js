@@ -1,8 +1,8 @@
 /* Keeps the CrossCon27 guide working with no signal. The content stays encrypted in the
    cache too. Bump GUIDE_VERSION whenever guide.enc.json, guide.js, guide.css or index.html change. */
-var GUIDE_VERSION = "4";
+var GUIDE_VERSION = "5";
 var CACHE = "cc27-guide-v" + GUIDE_VERSION;
-var CORE = ["./", "index.html", "guide.css?v=3", "guide.js?v=2", "guide.enc.json?v=2", "../../images/favicon.png?v=6"];
+var CORE = ["./", "index.html", "guide.css?v=3", "guide.js?v=2", "guide.enc.json?v=2", "../images/favicon.png?v=6"];
 for (var i = 1; i <= 24; i++) CORE.push("img/icon-" + (i < 10 ? "0" : "") + i + ".svg");
 ["hero.svg", "qr-spotify.svg", "qr-apple-music.svg", "qr-iphone.svg", "qr-android.svg", "bag-bible.svg", "bag-journal.svg", "bag-bottle.svg", "bag-snacks.svg", "bag-layer.svg", "bag-charger.svg"].forEach(function (f) { CORE.push("img/" + f); });
 
@@ -17,7 +17,7 @@ self.addEventListener("activate", function (e) {
 self.addEventListener("fetch", function (e) {
   var req = e.request; if (req.method !== "GET") return;
   var url = new URL(req.url);
-  var sameGuide = url.origin === location.origin && url.pathname.indexOf("/crosscon/guide/") === 0;
+  var sameGuide = url.origin === location.origin && url.pathname.indexOf("/crosscon27/") === 0;
   var fonts = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
   if (!sameGuide && !fonts) return;
   // Network first (so updates show up), cache when the network is gone.

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // CrossCon27 trip guide: lock and unlock the guide content.
 //
-// The page at /crosscon/guide/ is a public static page. The guide text itself (room
-// list, schedule, everything) lives in crosscon/guide/guide.enc.json, encrypted with a
+// The page at /crosscon27/ is a public static page. The guide text itself (room
+// list, schedule, everything) lives in crosscon27/guide.enc.json, encrypted with a
 // key made from the login. Nobody can read it without the username and password, even
 // by reading this repository.
 //
@@ -10,8 +10,8 @@
 //   GUIDE_USER=... GUIDE_PASS=... node tools/crosscon_guide.js decrypt  > content.html
 //
 // Keep the plain content.html OUT of this repository. To change the guide: decrypt,
-// edit, encrypt again, then bump GUIDE_VERSION in crosscon/guide/sw.js and the
-// ?v= numbers in crosscon/guide/index.html.
+// edit, encrypt again, then bump GUIDE_VERSION in crosscon27/sw.js and the
+// ?v= numbers in crosscon27/index.html.
 //
 // If you change the password, delete guide.enc.json first so a new salt is made.
 //
@@ -23,7 +23,7 @@ const path = require("path");
 const { webcrypto } = require("crypto");
 const subtle = webcrypto.subtle;
 
-const OUT = path.join(__dirname, "..", "crosscon", "guide", "guide.enc.json");
+const OUT = path.join(__dirname, "..", "crosscon27", "guide.enc.json");
 const ITER = 600000;
 const b64 = (buf) => Buffer.from(buf).toString("base64");
 const unb64 = (s) => new Uint8Array(Buffer.from(s, "base64"));
