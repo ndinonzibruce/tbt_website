@@ -14,7 +14,7 @@ var MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep"
 var CHURCH_CENTER_EVENTS = [
   { date: "2026-08-21", title: "Jake and Sam's Farewell Party", time: "5–9pm", venue: "Sevakeen Country Club, Salem, OH", desc: "Food truck, swimming, pickleball, and a prayer send-off at 7:30pm.", link: { text: "Register →", href: "https://old-north-church-17379.churchcenter.com/registrations/events/3807183" } },
   { date: "2026-08-23", title: "Campus Kickoff", time: "11:30am–2pm", venue: "YSU Campus", desc: "Welcome back to campus! Come find out what TBT is all about as we kick off the new school year. No TBT Sunday School this week." },
-  { date: "2026-12-30", endDate: "2027-01-02", title: "CrossCon 2027", time: "All day", venue: "The Dome at America's Center, St. Louis, MO", desc: "A conference for 18–25 year olds in St. Louis. Registration is $250.", link: { text: "Register →", href: "https://old-north-church-17379.churchcenter.com/registrations/signups/3912673" } }
+  { date: "2026-12-30", endDate: "2027-01-02", title: "CrossCon 2027", time: "All day", venue: "The Dome at America's Center, St. Louis, MO", desc: "A conference for 18–25 year olds in St. Louis. Registration is sold out." }
 ];
 
 // === HAND-MAINTAINED SEMESTER SCHEDULE ======================================
@@ -67,7 +67,7 @@ var ONE_TIME_EVENTS = CHURCH_CENTER_EVENTS.concat(SEMESTER_SCHEDULE_EVENTS);
 // Hand-maintained, same as SEMESTER_SCHEDULE_EVENTS — the sync routine must not touch this.
 var RECURRING_EVENTS = [
   { dow: 0, title: "Sunday Service + TBT Sunday School", time: "9:15 & 10:55am", venue: "Old North Church", desc: "Join the service at Old North Church at 9:15am, then stick around for TBT Sunday School at 10:55am.", startDate: "2026-08-09", skipDates: ["2026-08-09", "2026-08-16", "2026-08-23", "2026-08-30"] },
-  { dow: 1, title: "Bible Quads + Home Groups", time: "All week", venue: "Various locations, Mahoning Valley", desc: "Small groups reading a book of the Bible together, on whatever day and time works for you.", links: [{ text: "Sign up for a Quad →", href: "https://old-north.cls.co/GKgy" }, { text: "Sign up for a Home Group →", href: "https://old-north.cls.co/qMTj" }], startDate: "2026-08-31", standing: true }
+  { dow: 1, title: "Bible Quads + Home Groups", time: "All week", venue: "Various locations, Mahoning Valley", desc: "Small groups reading a book of the Bible together, on whatever day and time works for you.", links: [{ text: "Sign up for a Quad →", href: "https://old-north-church-17379.churchcenter.com/registrations/signups/4032620" }, { text: "Sign up for a Home Group →", href: "https://old-north-church-17379.churchcenter.com/registrations/signups/3802823" }], startDate: "2026-08-31", standing: true }
 ];
 
 function wcLocalDate(iso) { return new Date(iso + "T00:00:00"); }
