@@ -67,7 +67,7 @@ var ONE_TIME_EVENTS = CHURCH_CENTER_EVENTS.concat(SEMESTER_SCHEDULE_EVENTS);
 // Hand-maintained, same as SEMESTER_SCHEDULE_EVENTS — the sync routine must not touch this.
 var RECURRING_EVENTS = [
   { dow: 0, title: "Sunday Service + TBT Sunday School", time: "9:15 & 10:55am", venue: "Old North Church", desc: "Join the service at Old North Church at 9:15am, then stick around for TBT Sunday School at 10:55am.", startDate: "2026-08-09", skipDates: ["2026-08-09", "2026-08-16", "2026-08-23", "2026-08-30"] },
-  { dow: 1, title: "Bible Quads + Home Groups", time: "All week", venue: "Various locations, Mahoning Valley", desc: "Small groups reading a book of the Bible together, on whatever day and time works for you.", links: [{ text: "Sign up for a Quad →", href: "https://old-north.cls.co/GKgy" }, { text: "Sign up for a Home Group →", href: "https://old-north.cls.co/qMTj" }], startDate: "2026-08-31", standing: true }
+  { dow: 1, title: "Bible Quads + Home Groups", time: "All week", venue: "Various locations, Mahoning Valley", desc: "Small groups reading a book of the Bible together, on whatever day and time works for you.", links: [{ text: "Sign up for a Quad →", href: "https://old-north-church-17379.churchcenter.com/registrations/signups/4032620" }, { text: "Sign up for a Home Group →", href: "https://old-north-church-17379.churchcenter.com/registrations/signups/3802823" }], startDate: "2026-08-31", standing: true }
 ];
 
 function wcLocalDate(iso) { return new Date(iso + "T00:00:00"); }
