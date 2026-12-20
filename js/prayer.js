@@ -569,7 +569,7 @@
       notify: wantsEmail,
       email: wantsEmail ? email : "",
       visibility: fd.get("visibility"),
-      website: fd.get("website"),
+      website: fd.get("q7k2x"),
       elapsed: Date.now() - loadedAt
     }).then(function (res) {
       if (res && res.ok) {
@@ -586,7 +586,7 @@
         }
       } else {
         msg.className = "prayer-msg err";
-        msg.textContent = (res && res.error && res.error !== "spam" && res.error !== "server error") ? res.error : "That didn't go through. Please try again, or text our team.";
+        msg.textContent = (res && res.error && res.error !== "spam" && res.error !== "server error") ? res.error : (res && res.error === "spam") ? "Your phone filled in a hidden box, so we couldn't send that. Reload the page and try again, or text (234) 297-7413." : "That didn't go through. Please try again, or text our team at (234) 297-7413.";
       }
     }).catch(function () {
       msg.className = "prayer-msg err";
