@@ -25,10 +25,10 @@ var GAMES = {
   bibleQuiz:  { label: "the Bible quiz",       per: 10, max: 300 },
   trivia:     { label: "trip trivia",          per: 10, max: 300 },
   bookOrder:  { label: "the book order race",  per: 10, max: 200 },
-  verse:      { label: "verse memory",         per: 1,  max: 200 },
-  bingo:      { label: "bingo",                per: 20, max: 200 },
+  verse:      { label: "verse memory",         per: 1,  max: 300 },
+  bingo:      { label: "bingo",                per: 1,  max: 200 },
   wordsearch: { label: "the word search",      per: 5,  max: 150 },
-  hunt:       { label: "the scavenger hunt",   per: 5,  max: 250 },
+  hunt:       { label: "the scavenger hunt",   per: 1,  max: 250 },
   unscramble: { label: "the unscramble",       per: 5,  max: 100 },
   streak:     { label: "the daily streak",     per: 10, max: 100 }
 };
@@ -104,7 +104,7 @@ function join(r) {
   var pl = findPlayer(name);
   if (pl) { var l = login(r); return l.err ? { ok: false, error: l.err.replace("Name not found. ", "") } : { ok: true, name: l.name, points: Number(l.pl.v[P.POINTS]) || 0, data: parseJson(l.pl.v[P.GAMES]) }; }
   var salt = Utilities.getUuid().slice(0, 8), now = Date.now();
-  sheet(PLAYERS).appendRow([name, van, hash(pin, salt), salt, 0, "{}", now, now, "ok", 0, 0]);
+  sheet(PLAYERS).appendRow([name, van, hash(pin, salt), salt, 0, "{}", now, 0, "ok", 0, 0]);
   addFeed(name, van, name + " joined the games.");
   return { ok: true, name: name, points: 0, data: {}, created: true };
 }
@@ -117,7 +117,7 @@ function save(r) {
   var l = login(r); if (l.err) return { ok: false, error: l.err };
   var pl = l.pl, now = Date.now();
   if (now - (Number(pl.v[P.UPDATED]) || 0) < MIN_GAP_MS) return { ok: false, error: "Slow down a moment." };
-  var prev = parseJson(pl.v[P.GAMES]), next = {}, total = 0, events = [];
+  var prev = parseJson(pl.v[P.GAMES]).g || {}, next = {}, total = 0, events = [];
   var sent = r.games && typeof r.games === "object" ? r.games : {};
   Object.keys(GAMES).forEach(function (k) {
     var g = GAMES[k], units = Math.max(0, Math.min(Math.floor(Number(sent[k]) || 0), Math.floor(g.max / g.per)));
@@ -136,7 +136,6 @@ function save(r) {
 function clip(o) { var s = JSON.stringify(o || {}); return s.length > 4000 ? {} : o; }
 function feedLine(name, ev) {
   var g = GAMES[ev.k];
-  if (ev.k === "bingo") return name + " got a bingo.";
   if (ev.k === "streak") return name + " is on a " + ev.now + "-day streak.";
   return name + " scored in " + g.label + " (" + ev.now * g.per + " pts).";
 }

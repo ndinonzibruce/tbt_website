@@ -25,7 +25,7 @@
 
   function loadEnc() {
     if (enc) return Promise.resolve(enc);
-    return fetch("guide.enc.json?v=6", { cache: "no-cache" }).then(function (r) {
+    return fetch("guide.enc.json?v=7", { cache: "no-cache" }).then(function (r) {
       if (!r.ok) throw new Error("fetch");
       return r.json();
     }).then(function (j) { enc = j; return j; });
@@ -110,6 +110,7 @@
 
   // ---------- init everything inside the unlocked guide ----------
   function init(root) {
+    if (window.CC27Hub) { try { CC27Hub.mount(root); } catch (e) {} }
     extras(root); nav(root); countUp(root); countdown(root); clocks(root); routeList(root); schedule(root); moods(root);
     rooms(root); vans(root); checklists(root); quizzes(root); games(root); hunt(root); saved(root); wordsearch(root);
     unscramble(root); bingo(root); gate(root); themeSplit(root); notes(); weather(root); nowLine(root); offline();
