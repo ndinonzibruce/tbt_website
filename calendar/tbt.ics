@@ -382,16 +382,6 @@ DESCRIPTION:Join the service at Old North Church at 9:15am\, then stick aro
  und for TBT Sunday School at 10:55am.\n\nThe Bible Talks · tbtysu.org
 END:VEVENT
 BEGIN:VEVENT
-UID:20261230-crosscon-2027@tbtysu.org
-DTSTAMP:20261016T184728Z
-DTSTART;VALUE=DATE:20261230
-DTEND;VALUE=DATE:20270103
-SUMMARY:CrossCon 2027
-LOCATION:The Dome at America's Center\, St. Louis\, MO
-DESCRIPTION:A conference for 18–25 year olds in St. Louis. Registration i
- s $250.\n\nThe Bible Talks · tbtysu.org
-END:VEVENT
-BEGIN:VEVENT
 UID:20270103-sunday-service@tbtysu.org
 DTSTAMP:20261016T184728Z
 DTSTART;TZID=America/New_York:20270103T091500
