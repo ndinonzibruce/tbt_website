@@ -25,7 +25,7 @@
 
   function loadEnc() {
     if (enc) return Promise.resolve(enc);
-    return fetch("guide.enc.json?v=2", { cache: "no-cache" }).then(function (r) {
+    return fetch("guide.enc.json?v=3", { cache: "no-cache" }).then(function (r) {
       if (!r.ok) throw new Error("fetch");
       return r.json();
     }).then(function (j) { enc = j; return j; });
@@ -112,7 +112,7 @@
   function init(root) {
     extras(root); nav(root); countUp(root); countdown(root); clocks(root); routeList(root); schedule(root); moods(root);
     rooms(root); checklists(root); quizzes(root); games(root); hunt(root); saved(root); wordsearch(root);
-    unscramble(root); bingo(root); gate(root); themeSplit(root); notes(); offline();
+    unscramble(root); bingo(root); gate(root); themeSplit(root); notes(); weather(root); nowLine(root); offline();
     $("#signOut").addEventListener("click", function () { store.del("key"); location.reload(); });
   }
 
@@ -262,6 +262,55 @@
       else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { ok.textContent = "Link copied."; });
       else ok.textContent = url;
     });
+  }
+
+  // ----- weather for the trip days (Open-Meteo, no key; kept on the phone for when there is no signal) -----
+  function weather(root) {
+    var box = $("#weather", root); if (!box) return;
+    var CODES = { 0: "Clear", 1: "Mostly clear", 2: "Partly cloudy", 3: "Cloudy", 45: "Fog", 48: "Fog", 51: "Light drizzle", 53: "Drizzle", 55: "Drizzle", 56: "Freezing drizzle", 57: "Freezing drizzle", 61: "Light rain", 63: "Rain", 65: "Heavy rain", 66: "Freezing rain", 67: "Freezing rain", 71: "Light snow", 73: "Snow", 75: "Heavy snow", 77: "Snow grains", 80: "Showers", 81: "Showers", 82: "Heavy showers", 85: "Snow showers", 86: "Snow showers", 95: "Thunderstorms", 96: "Thunderstorms", 99: "Thunderstorms" };
+    var DAYS = ["2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02"], NAMES = ["Wed Dec 30", "Thu Dec 31", "Fri Jan 1", "Sat Jan 2"];
+    function draw(d, stamp) {
+      var out = '<h3>St. Louis forecast</h3><ul class="wx-grid">';
+      DAYS.forEach(function (day, i) {
+        var k = d.time.indexOf(day); if (k < 0) return;
+        out += '<li><b>' + NAMES[i] + '</b><span class="wx-t">' + Math.round(d.temperature_2m_max[k]) + '°<small> / ' + Math.round(d.temperature_2m_min[k]) + '°F</small></span><span class="wx-c">' + (CODES[d.weather_code[k]] || "") + '</span><span class="wx-p">' + Math.round(d.precipitation_probability_max[k]) + '% precip</span></li>';
+      });
+      out += '</ul><p class="note"><em>High / low in Fahrenheit. Updated ' + stamp + '. It changes, so check again before you pack.</em></p>';
+      box.innerHTML = out; box.hidden = false;
+    }
+    var cached = store.json("wx", null);
+    if (cached && cached.d) draw(cached.d, cached.at);
+    var url = "https://api.open-meteo.com/v1/forecast?latitude=38.627&longitude=-90.199&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&temperature_unit=fahrenheit&timezone=America%2FChicago&start_date=2026-12-30&end_date=2027-01-02";
+    if (!window.fetch) return;
+    fetch(url).then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(function (j) {
+      if (!j || !j.daily || !j.daily.time || !j.daily.time.length) return;
+      var at = new Date().toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+      store.put("wx", { d: j.daily, at: at }); draw(j.daily, at);
+    }).catch(function () {});
+  }
+
+  // ----- "right now" line on today's card, from the booklet's schedule (all times are Central) -----
+  function nowLine(root) {
+    var card = $(".daycard", root); if (!card) return;
+    var line = document.createElement("p"); line.className = "dc-now"; line.hidden = true; card.insertBefore(line, $(".dc-prompt", card));
+    function fmt(ms) {
+      var m = Math.max(0, Math.round(ms / 60000)), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60;
+      return d ? d + "d " + h + "h" : h ? h + "h " + mm + "m" : mm + " min";
+    }
+    function tick() {
+      var now = Date.now(), cur = null, next = null;
+      CAL.forEach(function (e) {
+        var a = Date.parse(e[1]), b = Date.parse(e[2]);
+        if (now >= a && now < b) cur = e;
+        else if (a > now && (!next || a < Date.parse(next[1]))) next = e;
+      });
+      var first = Date.parse(CAL[0][1]), last = Date.parse(CAL[CAL.length - 1][2]);
+      if (now < first - 86400000 * 3 || now > last) { line.hidden = true; return; }
+      var t = cur ? '<b>Now:</b> ' + esc(cur[0].replace(/^CROSS /, "")) + ' (ends in ' + fmt(Date.parse(cur[2]) - now) + ')' : "";
+      if (next) t += (t ? '<br>' : '') + '<b>Next:</b> ' + esc(next[0].replace(/^CROSS /, "")) + ' (in ' + fmt(Date.parse(next[1]) - now) + ')';
+      line.innerHTML = t; line.hidden = !t;
+    }
+    tick(); setInterval(tick, 30000);
   }
 
   // ----- THIS DAY / THAT DAY split under the hero (decorative; the theme words come from the booklet) -----
