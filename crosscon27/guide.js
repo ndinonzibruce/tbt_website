@@ -25,7 +25,7 @@
 
   function loadEnc() {
     if (enc) return Promise.resolve(enc);
-    return fetch("guide.enc.json?v=3", { cache: "no-cache" }).then(function (r) {
+    return fetch("guide.enc.json?v=4", { cache: "no-cache" }).then(function (r) {
       if (!r.ok) throw new Error("fetch");
       return r.json();
     }).then(function (j) { enc = j; return j; });
@@ -111,7 +111,7 @@
   // ---------- init everything inside the unlocked guide ----------
   function init(root) {
     extras(root); nav(root); countUp(root); countdown(root); clocks(root); routeList(root); schedule(root); moods(root);
-    rooms(root); checklists(root); quizzes(root); games(root); hunt(root); saved(root); wordsearch(root);
+    rooms(root); vans(root); checklists(root); quizzes(root); games(root); hunt(root); saved(root); wordsearch(root);
     unscramble(root); bingo(root); gate(root); themeSplit(root); notes(); weather(root); nowLine(root); offline();
     $("#signOut").addEventListener("click", function () { store.del("key"); location.reload(); });
   }
@@ -459,6 +459,26 @@
       hits[0].scrollIntoView({ block: "nearest", behavior: reduceMotion ? "auto" : "smooth" });
     }
     inp.addEventListener("input", run); inp.value = store.get("roomq") || ""; if (inp.value) run();
+  }
+
+  // ----- find your van -----
+  function vans(root) {
+    var inp = $("[data-van-search]", root), msg = $("[data-van-msg]", root); if (!inp) return;
+    var trs = $$("tr[data-van]", root), tb = trs.length ? trs[0].closest("table") : null;
+    function run() {
+      var q = inp.value.trim().toLowerCase(); store.set("vanq", inp.value);
+      if (tb) tb.classList.toggle("has-q", !!q);
+      var hits = [];
+      trs.forEach(function (tr) {
+        var ok = !!q && q.split(/\s+/).every(function (w) { return tr.textContent.toLowerCase().indexOf(w) > -1; });
+        tr.classList.toggle("is-hit", ok); if (ok) hits.push(tr);
+      });
+      if (!q) { msg.textContent = ""; return; }
+      if (!hits.length) { msg.textContent = "No match. Check the spelling, or ask a leader."; return; }
+      msg.textContent = hits.map(function (tr) { return $("th", tr).textContent; }).join("  |  ");
+      hits[0].scrollIntoView({ block: "nearest", behavior: reduceMotion ? "auto" : "smooth" });
+    }
+    inp.addEventListener("input", run); inp.value = store.get("vanq") || ""; if (inp.value) run();
   }
 
   // ----- checklists keep their ticks on this device -----
