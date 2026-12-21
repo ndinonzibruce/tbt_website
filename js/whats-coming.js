@@ -12,8 +12,6 @@ var MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep"
 // one that maintains events.html — add/edit/remove entries here to mirror
 // whatever's true on Church Center. Safe for automation to touch.
 var CHURCH_CENTER_EVENTS = [
-  { date: "2026-08-21", title: "Jake and Sam's Farewell Party", time: "5–9pm", venue: "Sevakeen Country Club, Salem, OH", desc: "Food truck, swimming, pickleball, and a prayer send-off at 7:30pm.", link: { text: "Register →", href: "https://old-north-church-17379.churchcenter.com/registrations/events/3807183" } },
-  { date: "2026-08-23", title: "Campus Kickoff", time: "11:30am–2pm", venue: "YSU Campus", desc: "Welcome back to campus! Come find out what TBT is all about as we kick off the new school year. No TBT Sunday School this week." },
 ];
 
 // === HAND-MAINTAINED SEMESTER SCHEDULE ======================================
