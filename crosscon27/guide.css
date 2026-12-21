@@ -655,3 +655,49 @@ a.call:hover { background: var(--yellow); color: var(--road); }
 .vans td:nth-child(2) { width: 14%; font-weight: 800; text-align: center; }
 .vans td:nth-child(3) { font-weight: 400; }
 @media (max-width: 560px) { .vans td:nth-child(2) { width: auto; } }
+
+/* ---- games hub ---- */
+#sHub .hub-line { margin: .5rem 0; }
+#sHub .hub-sub { opacity: .8; font-size: .92em; }
+#sHub .hub-login { display: grid; gap: 10px; grid-template-columns: minmax(0,1fr); margin: .6rem 0; }
+#sHub .hub-login select, #sHub .hub-login input, #sHub .hub-ta { width: 100%; background: var(--road); border: 2px solid var(--line); border-radius: 10px; padding: 12px 14px; color: var(--cream); font-size: 17px; font-family: inherit; }
+#sHub .hub-login select:focus, #sHub .hub-login input:focus, #sHub .hub-ta:focus { outline: none; border-color: var(--mustard); }
+#sHub .hub-msg { margin: 0; min-height: 1.3em; color: var(--yellow); font-weight: 700; }
+#sHub .hub-status { min-height: 1.2em; font-size: .9em; opacity: .85; margin: .2rem 0 .8rem; }
+#sHub .hub-status.is-bad { color: var(--yellow); opacity: 1; }
+#sHub h3 { margin-top: 1.4rem; }
+.hub-picks { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.hub-pick { text-align: left; background: var(--road-2); color: var(--cream); border: 2px solid var(--line); border-radius: var(--radius); padding: 12px 14px; cursor: pointer; font: inherit; display: grid; gap: 2px; }
+.hub-pick b { color: var(--yellow); } .hub-pick span { font-size: .88em; opacity: .85; }
+.hub-pick:hover, .hub-pick:focus-visible { border-color: var(--mustard); outline: none; }
+.hub-stage { margin-top: 12px; padding: 14px 16px; background: var(--road-2); border: 1px solid var(--line); border-radius: var(--radius); }
+.hub-stage h3 { margin-top: 0; }
+.hub-big { font-size: 1.5rem; font-weight: 900; color: var(--yellow); margin: .4rem 0; }
+.hub-count { font-size: .9em; opacity: .85; margin: .2rem 0; }
+.hub-q { font-size: 1.15rem; font-weight: 800; margin: .6rem 0; }
+.hub-timer { height: 8px; background: var(--line); border-radius: 6px; overflow: hidden; }
+.hub-timer i { display: block; height: 100%; width: 100%; background: var(--yellow); transition: width .2s linear; }
+.hub-opts { display: grid; gap: 8px; }
+.hub-books { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+.hub-opt { text-align: left; background: var(--road); color: var(--cream); border: 2px solid var(--line); border-radius: 10px; padding: 12px 14px; font: inherit; font-weight: 700; cursor: pointer; }
+.hub-opt:hover:not(:disabled), .hub-opt:focus-visible { border-color: var(--mustard); outline: none; }
+.hub-opt.is-right { background: #0f5c3b; border-color: #84EEE3; color: #fff; }
+.hub-opt.is-wrong { background: #5c1414; border-color: #d96666; color: #fff; }
+.hub-seq { min-height: 1.4em; font-weight: 700; color: var(--yellow); }
+.hub-res blockquote { margin: .8rem 0 .2rem; font-style: italic; }
+.hub-vans, .hub-players, .hub-feed { list-style: none; margin: 0; padding: 0; }
+.hub-players { counter-reset: p; }
+.hub-vans li { display: grid; grid-template-columns: minmax(0,9.5rem) 1fr 3rem; gap: 10px; align-items: center; padding: 6px 0; }
+.hub-vans li.is-mine .hv-name { color: var(--yellow); font-weight: 900; }
+.hv-bar { height: 12px; background: var(--line); border-radius: 8px; overflow: hidden; }
+.hv-bar i { display: block; height: 100%; background: var(--yellow); }
+.hv-pts { text-align: right; font-weight: 800; }
+.hub-players li { display: grid; grid-template-columns: minmax(0,1fr) auto auto; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.hub-players li.is-me { color: var(--yellow); font-weight: 800; }
+.hp-van { opacity: .7; font-size: .85em; align-self: center; }
+.hub-item { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.hf-text { margin: 0; font-weight: 700; } .hf-time { font-size: .8em; opacity: .7; }
+.hf-react { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.hf-btn { background: var(--road); border: 1px solid var(--line); color: var(--cream); border-radius: 999px; padding: 4px 10px; font: inherit; cursor: pointer; }
+.hf-btn.is-on { border-color: var(--yellow); background: rgba(242,194,48,.18); } .hf-btn:disabled { opacity: .5; cursor: default; }
+@media (min-width: 560px) { #sHub .hub-login { grid-template-columns: 1fr 9rem auto; align-items: center; } #sHub .hub-login .hub-msg { grid-column: 1 / -1; } }
