@@ -650,3 +650,8 @@ a.call:hover { background: var(--yellow); color: var(--road); }
 @media (max-width: 520px) { .wx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .dc-now { margin: 0 0 12px; padding: 10px 12px; background: rgba(255,196,0,.1); border-left: 3px solid var(--yellow); color: var(--cream); font-size: .98rem; line-height: 1.5; }
 .dc-now b { color: var(--yellow); font-family: var(--display); letter-spacing: .1em; text-transform: uppercase; font-size: .72rem; }
+
+.vans tbody th { width: 24%; }
+.vans td:nth-child(2) { width: 14%; font-weight: 800; text-align: center; }
+.vans td:nth-child(3) { font-weight: 400; }
+@media (max-width: 560px) { .vans td:nth-child(2) { width: auto; } }
