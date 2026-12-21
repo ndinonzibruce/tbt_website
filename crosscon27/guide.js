@@ -25,7 +25,7 @@
 
   function loadEnc() {
     if (enc) return Promise.resolve(enc);
-    return fetch("guide.enc.json?v=5", { cache: "no-cache" }).then(function (r) {
+    return fetch("guide.enc.json?v=6", { cache: "no-cache" }).then(function (r) {
       if (!r.ok) throw new Error("fetch");
       return r.json();
     }).then(function (j) { enc = j; return j; });
