@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Local stand-in for the Google Apps Script, so the prayer pages can be tested without Google.
    python3 tools/prayer-wall/mock_server.py [port]   then open /prayer?endpoint=http://localhost:8787/"""
-import hashlib, json, re, secrets, sys, time, uuid
+import os, hashlib, json, re, secrets, sys, time, uuid
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 DB = []
@@ -28,6 +28,8 @@ class H(BaseHTTPRequestHandler):
         if a == "submit":
             t = " ".join(str(body.get("text", "")).split())
             if body.get("website") or body.get("elapsed", 0) < 3000: return self._json({"ok": False, "error": "spam"})
+            need = os.environ.get("POST_WORD", "")
+            if need and re.sub(r"\s+", "", str(body.get("word", "")).lower()) != re.sub(r"\s+", "", need.lower()): return self._json({"ok": False, "error": "That group word isn't right. Ask a TBT leader for it, or text us at (234) 297-7413."})
             if len(t) < 5: return self._json({"ok": False, "error": "Please write a little more."})
             if re.search(r"https?:|@|\d{10}", t): return self._json({"ok": False, "error": "Please take out links, email addresses and phone numbers."})
             f2 = re.sub(r"[^A-Za-z' \-]", "", (str(body.get("name", "")).split() or [""])[0])[:20]

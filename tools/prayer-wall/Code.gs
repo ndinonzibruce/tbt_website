@@ -30,6 +30,7 @@ var TOPICS = ["Health", "Family", "School", "Faith"];
 var LOOKS = ["cream", "night", "ocean", "gold", "wine", "sage", "peach", "ink"]; // the card colors and fonts a poster can pick (the page, js/prayer.js, draws them)
 var HIDE_AFTER_REPORTS = 3;  // a request reported this many times is hidden automatically
 var MAX_PER_HOUR = 40;       // brake against floods of submissions
+var MAX_WORD_FAILS = 30;      // wrong group words per hour, across everyone, before guessing is paused
 var MIN_FILL_MS = 3000;      // a human takes longer than this to fill in the form
 
 var COLS = ["ID", "Time", "Name", "Request", "Visibility", "Status", "Prayed", "Reports", "Topic", "Answered", "Update", "AnsweredAt", "TokenHash", "PrayedBy", "Look", "Email", "Notified"];
@@ -125,9 +126,25 @@ function hasContactInfo(text) {
     /(\+?\d[\s.\-()]*){10,}/.test(text);
 }
 
+// The group word. When a Script Property named POST_WORD exists, every new request must include it, so strangers
+// can't post. It is kept in Script Properties (Project Settings, the gear), never in this public repository.
+// Delete the property to turn the check off. Capital letters and spaces don't matter when people type it.
+function normWord(s) { return String(s == null ? "" : s).toLowerCase().replace(/\s+/g, ""); }
+function checkGroupWord(given) {
+  var need = normWord(PropertiesService.getScriptProperties().getProperty("POST_WORD"));
+  if (!need) return null;
+  var cache = CacheService.getScriptCache(), key = "wordfail_" + Math.floor(Date.now() / 3600000), fails = Number(cache.get(key) || 0);
+  if (fails >= MAX_WORD_FAILS) return { ok: false, error: "Too many tries. Please text the team at (234) 297-7413 and we'll help." };
+  if (normWord(given) === need) return null;
+  cache.put(key, String(fails + 1), 3600);
+  return { ok: false, error: "That group word isn't right. Ask a TBT leader for it, or text us at (234) 297-7413." };
+}
+
 function validate(body, recentTexts) {
   if (body.website) return { ok: false, error: "spam" };
   if (!(Number(body.elapsed) >= MIN_FILL_MS)) return { ok: false, error: "Please take a moment before sending." };
+  var wordBad = checkGroupWord(body.word);
+  if (wordBad) return wordBad;
   var text = cleanText(body.text);
   if (text.length < MIN_LEN) return { ok: false, error: "Please write a little more." };
   if (text.length > MAX_LEN) return { ok: false, error: "Please keep it under " + MAX_LEN + " characters." };
