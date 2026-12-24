@@ -1,6 +1,6 @@
 # TBT prayer wall: setup
 
-Status: set up and deployed (Google account ndinonzibruce@gmail.com, sheet "TBT Prayer Wall"). The address is already in `js/prayer-config.js`.
+Status: set up and deployed (sheet "TBT Prayer Wall"). The address is already in `js/prayer-config.js`.
 The steps below are for rebuilding it or moving it to a different account.
 
 The website pages (`/prayer` and the "Pray for Each Other" section on `/band`) read and write to a
@@ -40,6 +40,8 @@ If you ever change `Code.gs`, redeploy with **Deploy → Manage deployments → 
 
 ## Who gets emails
 
+**The addresses are not in this repository, because it is public. Never add one here.** They are in the Apps Script editor under **Project Settings (the gear) → Script Properties**, separated by commas: `NOTIFY_EMAIL` (the pastor), `NOTIFY_BCC` (TBT staff) and `NOTIFY_LEADERS` (church leaders). After a change, run `checkAddresses` and open the log: it shows how many are on each list and sends nothing. If a list is empty, the weekly summary fails with an error and the instant emails go to the sheet's owner with a note.
+
 - **Pastor Bruce** (main recipient) and the **three TBT staff** (blind copy) get an instant email for every new request (public and team-only), report, and answered prayer.
 - **Church leaders** (`NOTIFY_LEADERS`) get only a **weekly summary**, Mondays at about 9pm Eastern (a weekly time trigger on `sendLeaderDigest`; the first scheduled one is **Nov 9, 2026**, set by `SUMMARY_STARTS_AT`). It lists new public requests and public requests marked answered since the last summary, with the names the wall shows and no topic labels. They never get team-only requests, reports, or the instant emails. The summary is built from public, live rows only, and is sent only when there's something new.
 - A first summary covering Oct 29 to Nov 1 was sent once by hand (`sendLeaderSummaryNow`) on Nov 1, 2026.
@@ -48,7 +50,7 @@ If you ever change `Code.gs`, redeploy with **Deploy → Manage deployments → 
 
 ## Running it
 
-- Every new request is emailed to `NOTIFY_EMAIL` (top of `Code.gs`).
+- Every new request is emailed to `NOTIFY_EMAIL` (see "Who gets emails").
 - To hide a request, change its **Status** cell to `hidden` in the sheet. Set it back to `live` to restore it.
 - Requests marked `team` in **Visibility** never appear on the site. Everyone gives a first and last name; anonymous posts are not accepted.
 - A request reported 3 times is hidden automatically. Wall requests older than 30 days drop off (they stay in the sheet).

@@ -11,11 +11,13 @@
 // them mark their own request answered or remove it. You can do the same in the sheet:
 // set Answered to "yes" and fill in Update, or set Status to "hidden".
 
-var NOTIFY_EMAIL = "bchimani@oldnorthchurch.org"; // gets an email for each new request (public and team-only), report, and answered prayer; "" turns this off
-var NOTIFY_BCC = ["oelias@oldnorthchurch.org", "cmercer@oldnorthchurch.org", "ahodge@oldnorthchurch.org"]; // TBT staff, blind copied on the same emails
-// Church leaders get ONLY a weekly summary (sendLeaderDigest): new public requests and public requests marked
-// answered. Never team-only requests, never reports, and never the instant emails above.
-var NOTIFY_LEADERS = ["Aeccourt7@gmail.com", "audreyshannon03@gmail.com", "HoslerBrooke02@gmail.com", "David.m.toepfer@gmail.com", "andrew.lund55@gmail.com", "Jasonrachau@gmail.com", "Drokinj@gmail.com", "Lance7058@gmail.com", "mtlessons@gmail.com", "masondebrosse@gmail.com", "mfabianl1025@gmail.com", "Meaganbarbee2020@gmail.com", "michaelschrock1@gmail.com", "michellemschrock@gmail.com", "sarahdrokin@gmail.com", "shelbie1224@gmail.com"];
+// Who gets emails is NOT kept in this file, because this repository is public. The addresses live in the script's
+// private settings: Apps Script editor > Project Settings (the gear) > Script Properties, separated by commas.
+//   NOTIFY_EMAIL    the pastor: an email for each new request (public and team-only), report, and answered prayer
+//   NOTIFY_BCC      TBT staff, blind copied on the same emails
+//   NOTIFY_LEADERS  church leaders: ONLY the weekly summary (sendLeaderDigest) of new public requests and public requests
+//                   marked answered. Never team-only requests, never reports, and never the instant emails above.
+// After changing one, run checkAddresses and open the log. It sends nothing.
 var SUMMARY_STARTS_AT = Date.parse("2026-11-09T00:00:00-05:00"); // the scheduled weekly summary stays quiet before this date; sendLeaderSummaryNow() works any time
 var SHEET_NAME = "Requests";
 var WALL_DAYS = 30;          // unanswered requests older than this drop off the public wall (they stay in the sheet)
@@ -364,7 +366,7 @@ function sendPrayerNotifications(now) {
     if (sent >= PRAYER_EMAILS_PER_RUN) break; // the rest go out tomorrow, nothing is lost
     var mail = prayerEmail(r, fresh, names.slice(st.n).slice(-3));
     try {
-      MailApp.sendEmail({ to: email, subject: mail.subject, body: mail.body, htmlBody: mail.htmlBody, name: "The Bible Talks Prayer Wall", replyTo: NOTIFY_EMAIL || undefined });
+      MailApp.sendEmail({ to: email, subject: mail.subject, body: mail.body, htmlBody: mail.htmlBody, name: "The Bible Talks Prayer Wall", replyTo: addresses("NOTIFY_EMAIL")[0] || undefined });
       sheet().getRange(i + 2, C.NOTIFIED + 1).setValue("p" + prayed + "n" + names.length);
       sent++; mailed.push(String(r[C.ID]));
     } catch (e) { Logger.log("prayer email failed: " + e); }
@@ -447,14 +449,16 @@ function digestBody(items) {
 }
 
 function sendLeaderDigest(force) {
-  if (!NOTIFY_LEADERS.length) return;
   var props = PropertiesService.getScriptProperties();
   var now = Date.now();
   if (force !== true && now < SUMMARY_STARTS_AT) return; // the time trigger passes an event object, never true
+  var leaders = addresses("NOTIFY_LEADERS"), pastor = addresses("NOTIFY_EMAIL")[0];
+  // Fail loudly: Google emails the script's owner when a scheduled run fails, and digestSince has not moved, so nothing is lost.
+  if (!leaders.length) throw new Error("No leader addresses: fill in NOTIFY_LEADERS under Project Settings > Script Properties.");
   var since = Number(props.getProperty("digestSince")) || (now - 7 * 86400000);
   var items = digestItems(now, since);
   if (!items.fresh.length && !items.answered.length) { props.setProperty("digestSince", String(now)); return; }
-  var mail = { to: NOTIFY_EMAIL || NOTIFY_LEADERS[0], bcc: NOTIFY_LEADERS.filter(function (a) { return a !== NOTIFY_EMAIL; }).join(","),
+  var mail = { to: pastor || leaders[0], bcc: leaders.filter(function (a) { return a !== pastor; }).join(","),
     subject: "TBT prayer wall: weekly summary (" + items.fresh.length + " new, " + items.answered.length + " answered)", body: digestBody(items) };
   try { MailApp.sendEmail(mail); props.setProperty("digestSince", String(now)); } catch (e) { Logger.log("digest failed: " + e); } // not advanced on failure, so nothing is lost
 }
@@ -476,13 +480,32 @@ function previewLeaderDigest() {
   Logger.log(items.fresh.length + " new, " + items.answered.length + " answered since " + new Date(since).toISOString() + "\n\n" + digestBody(items));
 }
 
+// One of the address lists from the script's private settings, as an array.
+function addresses(key) {
+  return String(PropertiesService.getScriptProperties().getProperty(key) || "").split(/[\s,;]+/).filter(function (a) { return a.indexOf("@") > 0; });
+}
+
+// Run from the editor, then open the log: how many addresses each list has, and a fingerprint that changes if any
+// address does. It never prints an address and sends nothing.
+function checkAddresses() {
+  ["NOTIFY_EMAIL", "NOTIFY_BCC", "NOTIFY_LEADERS"].forEach(function (key) {
+    var list = addresses(key);
+    Logger.log(key + ": " + list.length + (list.length ? "  fingerprint " + hashToken(list.join(",")).slice(0, 12) : "  EMPTY: nobody on this list will be emailed"));
+  });
+}
+
 function notify(subject, message) {
-  var to = NOTIFY_EMAIL || NOTIFY_BCC[0];
-  if (!to) return;
-  var bcc = NOTIFY_BCC.filter(function (a) { return a && a !== to; }).join(",");
-  var mail = { to: to, subject: "TBT prayer wall: " + subject, body: message };
-  if (bcc) mail.bcc = bcc;
-  try { MailApp.sendEmail(mail); } catch (e) { Logger.log("notify failed: " + e); }
+  var staff = addresses("NOTIFY_BCC"), to = addresses("NOTIFY_EMAIL")[0] || staff[0];
+  try {
+    if (!to) { // the settings are gone: tell the sheet's owner instead of going quiet
+      to = SpreadsheetApp.getActiveSpreadsheet().getOwner().getEmail();
+      message += "\n\nNOTE: the prayer wall's address lists are empty, so only you got this. Fill in NOTIFY_EMAIL and NOTIFY_BCC under Project Settings > Script Properties.";
+    }
+    var bcc = staff.filter(function (a) { return a !== to; }).join(",");
+    var mail = { to: to, subject: "TBT prayer wall: " + subject, body: message };
+    if (bcc) mail.bcc = bcc;
+    MailApp.sendEmail(mail);
+  } catch (e) { Logger.log("notify failed: " + e); }
 }
 
 function raw(json) { return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON); }

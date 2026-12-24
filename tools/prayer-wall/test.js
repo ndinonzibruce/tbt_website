@@ -19,7 +19,7 @@ var sheetObj = {
     };
   }
 };
-var SpreadsheetApp = { getActiveSpreadsheet: function () { return { getSheetByName: function () { return sheetObj; }, insertSheet: function () { return sheetObj; } }; } };
+var SpreadsheetApp = { getActiveSpreadsheet: function () { return { getSheetByName: function () { return sheetObj; }, insertSheet: function () { return sheetObj; }, getOwner: function () { return { getEmail: function () { return "owner@example.org"; } }; } }; } };
 var CacheService = { getScriptCache: function () { return { get: function (k) { return cacheStore[k] || null; }, put: function (k, v) { cacheStore[k] = v; }, remove: function (k) { delete cacheStore[k]; } }; } };
 var LockService = { getScriptLock: function () { return { waitLock: function () {}, releaseLock: function () {} }; } };
 var Utilities = {
@@ -31,7 +31,10 @@ var Utilities = {
 var Logger = { log: function () {} };
 var triggers = [];
 var ScriptApp = { getProjectTriggers: function () { return triggers; }, newTrigger: function (fn) { var t = { fn: fn, getHandlerFunction: function () { return fn; }, timeBased: function () { return t; }, everyDays: function () { return t; }, atHour: function () { return t; }, create: function () { triggers.push(t); return t; } }; return t; } };
-var propStore = {};
+// Made-up addresses: the real ones live only in the script's private settings.
+var PASTOR = "pastor@example.org", STAFF = ["staff1@example.org", "staff2@example.org", "staff3@example.org"], LEADERS = [];
+for (var li = 1; li <= 16; li++) LEADERS.push("leader" + li + "@example.org");
+var propStore = { NOTIFY_EMAIL: PASTOR, NOTIFY_BCC: STAFF.join(", "), NOTIFY_LEADERS: LEADERS.join(", ") };
 var PropertiesService = { getScriptProperties: function () { return { getProperty: function (k) { return propStore[k] || null; }, setProperty: function (k, v) { propStore[k] = String(v); } }; } };
 var failMail = false;
 var MailApp = { sendEmail: function (a, b, c) { if (failMail) throw new Error("quota"); if (typeof a === "object") mails.push({ to: a.to, bcc: a.bcc, s: a.subject, m: a.body, h: a.htmlBody, rt: a.replyTo, nm: a.name }); else mails.push({ to: a, s: b, m: c }); } };
@@ -51,7 +54,7 @@ var r = post(ok);
 check("valid submit ok", r.ok && r.name === "Maddie Tester");
 check("a full name is required (first and last)", post({ action: "submit", name: "Maddie", noLast: true, text: "Please pray for my exams this week, again.", elapsed: 9000 }).ok === false);
 check("listed on wall", list().length === 1 && list()[0].text.indexOf("exams") > -1);
-check("email sent to Pastor", mails.length === 1 && mails[0].to === "bchimani@oldnorthchurch.org");
+check("email sent to Pastor", mails.length === 1 && mails[0].to === PASTOR);
 
 var anonTry = post({ action: "submit", name: "Zed", anon: true, noLast: true, text: "Pray for my grandmother's surgery.", elapsed: 9000 });
 check("anon flag with no last name is refused", anonTry.ok === false);
@@ -138,24 +141,23 @@ check("removed row is kept in the sheet", data.some(function (r) { return r[0] =
 check("team-only request can be marked answered by its owner", post({ action: "answer", id: team.id, token: team.token, update: "Resolved" }).ok === true);
 
 // ---- notification emails: Pastor Bruce plus three staff on blind copy ----
-var STAFF = ["oelias@oldnorthchurch.org", "cmercer@oldnorthchurch.org", "ahodge@oldnorthchurch.org"];
-function bccOk(m) { return m.bcc && STAFF.every(function (a) { return m.bcc.split(",").indexOf(a) !== -1; }) && m.bcc.indexOf("bchimani") === -1; }
+function bccOk(m) { return m.bcc && STAFF.every(function (a) { return m.bcc.split(",").indexOf(a) !== -1; }) && m.bcc.indexOf(PASTOR) === -1; }
 var newPublic = mails.filter(function (m) { return m.s.indexOf("New prayer request") > -1 && m.s.indexOf("[TEAM ONLY]") === -1; });
 var newTeam = mails.filter(function (m) { return m.s.indexOf("[TEAM ONLY]") > -1; });
 var reports = mails.filter(function (m) { return m.s.indexOf("reported") > -1; });
 var answeredMails = mails.filter(function (m) { return m.s.indexOf("Prayer answered") > -1; });
 check("every notification type was sent", newPublic.length && newTeam.length && reports.length && answeredMails.length);
-check("every email goes to Pastor Bruce as the main recipient", mails.every(function (m) { return m.to === "bchimani@oldnorthchurch.org"; }));
+check("every email goes to Pastor Bruce as the main recipient", mails.every(function (m) { return m.to === PASTOR; }));
 check("all three staff are blind-copied on public requests", newPublic.every(bccOk));
 check("all three staff are blind-copied on team-only requests", newTeam.every(bccOk));
 check("all three staff are blind-copied on reports", reports.every(bccOk));
 check("all three staff are blind-copied on answered prayers", answeredMails.every(bccOk));
-check("staff addresses are not exposed in the To line", mails.every(function (m) { return m.to.indexOf("oelias") === -1 && m.to.indexOf(",") === -1; }));
+check("staff addresses are not exposed in the To line", mails.every(function (m) { return m.to.indexOf("staff") === -1 && m.to.indexOf(",") === -1; }));
 
 // ---- leaders: weekly summary of PUBLIC items only, never instant emails, never anything private ----
-var LEADERS = ["Aeccourt7@gmail.com", "mtlessons@gmail.com", "shelbie1224@gmail.com", "andrew.lund55@gmail.com"];
 function hasLeader(str) { return LEADERS.some(function (a) { return String(str || "").toLowerCase().indexOf(a.toLowerCase()) !== -1; }); }
-check("leader list has all 16 leaders", NOTIFY_LEADERS.length === 16 && NOTIFY_LEADERS.every(function (a) { return /@/.test(a); }));
+check("all 16 leaders are read from the private settings", addresses("NOTIFY_LEADERS").join() === LEADERS.join());
+check("no real address is written in the script", !/@(gmail|oldnorthchurch|yahoo|outlook|icloud)/i.test(readFile("tools/prayer-wall/Code.gs")));
 check("NO instant email (new, team-only, report, answered) ever reaches a leader", mails.every(function (m) { return !hasLeader(m.to) && !hasLeader(m.bcc); }));
 var instantCount = mails.length;
 // fresh baseline, then add one public, one team-only, one hidden, one answered-public, one answered-team
@@ -173,8 +175,8 @@ sendLeaderDigest();
 var digestMail = mails[mails.length - 1];
 check("summary was sent as one email", mails.length === beforeDigest + 1 && digestMail.s.indexOf("weekly summary") > -1);
 check("subject counts new and answered", /\(\d+ new, \d+ answered\)/.test(digestMail.s));
-check("digest goes to every leader on blind copy", NOTIFY_LEADERS.every(function (a) { return digestMail.bcc.split(",").indexOf(a) !== -1; }));
-check("digest To line is Pastor Bruce only (no leader address exposed)", digestMail.to === "bchimani@oldnorthchurch.org");
+check("digest goes to every leader on blind copy", LEADERS.every(function (a) { return digestMail.bcc.split(",").indexOf(a) !== -1; }));
+check("digest To line is Pastor Bruce only (no leader address exposed)", digestMail.to === PASTOR);
 check("digest does not include the staff", STAFF.every(function (a) { return digestMail.bcc.indexOf(a) === -1; }));
 check("summary includes the new public request with its name", digestMail.m.indexOf("DIGESTPUBLIC") > -1 && digestMail.m.indexOf("Pia Tester: DIGESTPUBLIC") > -1);
 check("summary has no topic labels", digestMail.m.indexOf("(Family)") === -1 && digestMail.m.indexOf("Family") === -1);
@@ -195,6 +197,17 @@ var w1 = Date.now(); while (Date.now() - w1 < 6) {} failMail = true; var sinceBe
 check("a failed digest does not advance the clock", propStore.digestSince === sinceBefore);
 var n2 = mails.length; sendLeaderDigest();
 check("the next digest delivers what the failed one missed", mails.length === n2 + 1 && mails[mails.length - 1].m.indexOf("DIGESTRETRY") > -1);
+// empty settings must never fail quietly
+(function () {
+  var keep = {}, since = propStore.digestSince, threw = false, n = mails.length;
+  ["NOTIFY_EMAIL", "NOTIFY_BCC", "NOTIFY_LEADERS"].forEach(function (k) { keep[k] = propStore[k]; delete propStore[k]; });
+  try { sendLeaderDigest(); } catch (e) { threw = /NOTIFY_LEADERS/.test(e.message); }
+  check("an empty leader list stops the summary with an error, and nothing is skipped", threw && mails.length === n && propStore.digestSince === since);
+  notify("test", "hello");
+  check("with no addresses, the sheet's owner is told", mails.length === n + 1 && mails[n].to === "owner@example.org" && /lists are empty/.test(mails[n].m));
+  mails.pop();
+  for (var k in keep) propStore[k] = keep[k];
+})();
 SUMMARY_STARTS_AT = Date.now() + 86400000 * 5;
 var q0 = mails.length; propStore.digestSince = String(Date.now() - 86400000); cacheStore = {}; var w2 = Date.now(); while (Date.now() - w2 < 6) {} post({ action: "submit", name: "Quin", text: "BEFORESTART please pray for my trip.", visibility: "public", elapsed: 9000 });
 sendLeaderDigest({ type: "time-driven" });
@@ -284,7 +297,7 @@ check("it says how many prayed and who", /3 people prayed for your request, incl
 check("the sentence ends with one period, not two", mA[0].m.indexOf("..") === -1 && mA[0].h.indexOf("..") === -1);
 check("it quotes the request and links back", mA[0].m.indexOf("SUBAa please pray") > -1 && mA[0].m.indexOf("https://tbtysu.org/prayer") > -1);
 check("it carries a signed stop link and an HTML version", mA[0].m.indexOf("/prayer#stop=" + sA.id + ":") > -1 && mA[0].h && mA[0].h.indexOf("Stop these emails") > -1);
-check("it is sent as the prayer wall, replies go to the pastor", mA[0].nm === "The Bible Talks Prayer Wall" && mA[0].rt === "bchimani@oldnorthchurch.org");
+check("it is sent as the prayer wall, replies go to the pastor", mA[0].nm === "The Bible Talks Prayer Wall" && mA[0].rt === PASTOR);
 mails.length = 0; sendPrayerNotifications();
 check("no new prayers means no second email", mails.filter(function (m) { return m.to === "eve.aa@example.com"; }).length === 0);
 post({ action: "pray", id: sA.id });
