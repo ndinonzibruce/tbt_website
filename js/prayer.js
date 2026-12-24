@@ -478,6 +478,10 @@
 
   // First and last name are always required.
   var firstIn = form.querySelector("#pf-name"), lastIn = form.querySelector("#pf-last");
+  var wordIn = form.querySelector("#pf-word"), WORD_KEY = "tbt-prayer-word";
+  function readWord() { try { return localStorage.getItem(WORD_KEY) || ""; } catch (e) { return ""; } }
+  function saveWord(w) { try { if (w) localStorage.setItem(WORD_KEY, w); else localStorage.removeItem(WORD_KEY); } catch (e) {} }
+  if (wordIn) wordIn.value = readWord();
 
   // The optional "email me when someone prays" box (public requests only).
   var notifySet = document.getElementById("pf-notify"), notifyBox = form.querySelector("input[name=notify]");
@@ -558,9 +562,17 @@
       emailIn.focus();
       return;
     }
+    var word = wordIn ? String(wordIn.value || "").trim() : "";
+    if (wordIn && !word) {
+      msg.className = "prayer-msg err";
+      msg.textContent = "Please enter the group word. Ask a TBT leader for it.";
+      wordIn.focus();
+      return;
+    }
     send.disabled = true; send.textContent = "Sending…";
     api({
       action: "submit",
+      word: word,
       name: fd.get("name"),
       last: fd.get("last"),
       text: fd.get("text"),
@@ -577,7 +589,9 @@
         store.setMine(res.id, res.token);
         msg.className = "prayer-msg ok";
         msg.textContent = team ? "Thank you. Your request was sent to the TBT team. It won't appear on the site." : "Thank you. Your request is on the wall.";
+        saveWord(word);
         form.reset(); counter.textContent = "0 / 500";
+        if (wordIn) wordIn.value = word;
         if (!team) setSeen(res.id, 0, 0);
         showManage(res, res.notify ? email : "");
         if (!team && wall) {
@@ -585,6 +599,7 @@
           render();
         }
       } else {
+        if (res && /group word/i.test(res.error || "")) { saveWord(""); if (wordIn) wordIn.focus(); }
         msg.className = "prayer-msg err";
         msg.textContent = (res && res.error && res.error !== "spam" && res.error !== "server error") ? res.error : (res && res.error === "spam") ? "Your phone filled in a hidden box, so we couldn't send that. Reload the page and try again, or text (234) 297-7413." : "That didn't go through. Please try again, or text our team at (234) 297-7413.";
       }

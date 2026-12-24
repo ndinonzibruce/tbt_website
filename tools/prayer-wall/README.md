@@ -20,6 +20,17 @@ Google Sheet through a small Google Apps Script. Until the script's address is p
 
 If you ever change `Code.gs`, redeploy with **Deploy → Manage deployments → pencil → New version**.
 
+## The group word (keeps strangers off the wall)
+
+The request form asks for a group word. The script checks it, so it can't be skipped from the page.
+
+- **Set it:** Apps Script, Project Settings (the gear), Script Properties, add `POST_WORD` with the word as the value. It takes effect right away and needs no new deployment. Capital letters and spaces don't matter when people type it.
+- **Change it:** edit the property value. Phones that remember the old word are asked for the new one on their next try.
+- **Turn it off:** delete the property.
+- **Never put the word in this repository.** It is public. Tell people in the group chat or in person.
+- If a request is refused for a wrong word, the script also counts it. After 30 wrong tries in an hour it pauses guesses for everyone until the hour ends, and the message tells people to text the team.
+- Test locally with `POST_WORD="blue door" python3 tools/prayer-wall/mock_server.py 8787`.
+
 ## Answered prayers, topics, and the private link
 
 - After posting, a poster gets a private link (also remembered on their phone) to **mark their request answered** with an optional one-line update, **undo** that, or **remove** the request.
