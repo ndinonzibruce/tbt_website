@@ -1,7 +1,7 @@
 /* CrossCon27 guide: the hero: a scene from the driving game, with Play and Read buttons. Loads drive3d.js only when it is tapped. */
 (function () {
   "use strict";
-  var SRC = "drive3d.js?v=3", VANS = ["Bruce", "Caleb", "Stone", "Jason"], live = null, loading = null;
+  var SRC = "drive3d.js?v=4", VANS = ["Bruce", "Caleb", "Stone", "Jason"], live = null, loading = null;
   function calm() { return document.documentElement.getAttribute("data-motion") !== "on"; }
   function store(v) { try { if (v) localStorage.setItem("cc27-van", v); return localStorage.getItem("cc27-van"); } catch (e) { return v; } }
   function load() {
