@@ -1,6 +1,6 @@
 # The 3D drive
 
-`drive3d.src.js` is the source of the "Take the drive" screen in the CrossCon27 guide. The built file is `crosscon27/drive3d.js`, which includes three.js (MIT). The page itself loads it only when someone taps the button; the service worker also saves a copy so the drive works without signal.
+`drive3d.src.js` is the source (road game and look-around mode) of the "Take the drive" screen in the CrossCon27 guide. The built file is `crosscon27/drive3d.js`, which includes three.js (MIT). The page itself loads it only when someone taps the button; the service worker also saves a copy so the drive works without signal.
 
 To rebuild after a change:
 
