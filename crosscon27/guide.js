@@ -25,7 +25,7 @@
 
   function loadEnc() {
     if (enc) return Promise.resolve(enc);
-    return fetch("guide.enc.json?v=19", { cache: "no-cache" }).then(function (r) {
+    return fetch("guide.enc.json?v=20", { cache: "no-cache" }).then(function (r) {
       if (!r.ok) throw new Error("fetch");
       return r.json();
     }).then(function (j) { enc = j; return j; });
@@ -114,6 +114,7 @@
     extras(root); nav(root); countUp(root); countdown(root); clocks(root); routeList(root); schedule(root); moods(root);
     rooms(root); vans(root); checklists(root); quizzes(root); games(root); hunt(root); saved(root); wordsearch(root);
     unscramble(root); bingo(root); gate(root); themeSplit(root); notes(); weather(root); nowLine(root); offline();
+    try { if (window.CC27Hud) CC27Hud.mount(root); if (window.CC27Drive) CC27Drive.mount(root); } catch (e) {}
     $("#signOut").addEventListener("click", function () { store.del("key"); location.reload(); });
   }
 
@@ -369,12 +370,13 @@
   // ----- countdown to the wheels rolling -----
   function countdown(root) {
     var el = $(".countdown", root); if (!el) return;
-    var to = new Date(el.getAttribute("data-to")).getTime();
+    var to = new Date(el.getAttribute("data-to")).getTime(), prev = null;
     function tick() {
       var d = to - Date.now();
       if (d > 0) {
         var days = Math.floor(d / 864e5), hrs = Math.floor(d / 36e5) % 24, mins = Math.floor(d / 6e4) % 60;
         el.innerHTML = 'Wheels roll in <b>' + days + '</b> days <b>' + hrs + '</b> hrs <b>' + mins + '</b> min';
+        var vals = [days, hrs, mins]; if (prev) $$("b", el).forEach(function (b, i) { if (vals[i] !== prev[i]) b.classList.add("is-tick"); }); prev = vals;
         el.hidden = false;
       } else if (d > -4 * 864e5) { el.textContent = "The wheels are rolling."; el.hidden = false; }
       else el.hidden = true;
