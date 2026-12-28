@@ -25,7 +25,7 @@
 
   function loadEnc() {
     if (enc) return Promise.resolve(enc);
-    return fetch("guide.enc.json?v=21", { cache: "no-cache" }).then(function (r) {
+    return fetch("guide.enc.json?v=22", { cache: "no-cache" }).then(function (r) {
       if (!r.ok) throw new Error("fetch");
       return r.json();
     }).then(function (j) { enc = j; return j; });
@@ -185,7 +185,7 @@
   // Central Time is UTC-6 in January; the van leaves at 5:30 AM Eastern, which is 10:30 UTC.
   var CAL = [
     ["Vans leave Old North Church (5:30 AM ET sharp)", "2026-12-30T10:30:00Z", "2026-12-30T11:30:00Z"],
-    ["CROSS: Doors, check-in and exhibit hall open", "2026-12-31T16:00:00Z", "2026-12-31T17:00:00Z"],
+    ["CROSS: Doors and exhibit hall open", "2026-12-31T16:00:00Z", "2026-12-31T17:00:00Z"],
     ["CROSS Session 1: Ajay Thomas", "2026-12-31T20:00:00Z", "2026-12-31T22:45:00Z"],
     ["CROSS Session 2: John Piper", "2027-01-01T01:00:00Z", "2027-01-01T03:30:00Z"],
     ["CROSS partner events: Haystack Prayer Meeting and Radius training", "2027-01-01T03:45:00Z", "2027-01-01T04:45:00Z"],
