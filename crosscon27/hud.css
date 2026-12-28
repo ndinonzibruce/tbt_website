@@ -2,7 +2,6 @@
 #drive, .dash { display: none; }
 [data-motion="on"] #drive { display: block; position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
 .guide, .guide-foot { position: relative; z-index: 1; }
-[data-motion="on"] .guide { overflow-x: clip; }
 [data-motion="on"] .exit { margin-top: 34vh; }
 [data-motion="on"] .exit-head { background: #0f1011 !important; border: 2px solid var(--accent); padding: 16px; margin-bottom: 14px; transform-origin: 50% 100%; }
 [data-motion="on"] .exit-body, [data-motion="on"] .jump, [data-motion="on"] .hero { background: rgba(11,11,12,.975); padding: 18px 16px; }
@@ -75,25 +74,41 @@ body.is-locked .dash { display: none; }
 .town button { position: absolute; top: 0; right: 0; min-width: 64px; min-height: 44px; background: none; border: 0; color: #fff; font: 700 .8rem var(--display); cursor: pointer; }
 .town button:focus-visible { outline: 3px solid var(--yellow); outline-offset: -4px; }
 
-/* ---------- "Take the drive" card ---------- */
-.ride { margin: 18px 0; background: var(--road-2); border: 1px solid var(--mustard); }
-.ride-pic { overflow: hidden; }
-.ride-pic img { display: block; width: 100%; height: auto; }
-.ride-txt { padding: 16px; }
-.ride h2 { margin: 0 0 4px; font: 800 1.6rem/1.1 var(--display); color: var(--cream); }
-.ride p { margin: 0 0 12px; }
-.ride fieldset { border: 0; margin: 0 0 14px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.ride legend { padding: 0 0 6px; font-size: .92rem; }
-.ride label { position: relative; }
-.ride label input { position: absolute; inset: 0; opacity: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; }
-.ride label span { display: grid; place-items: center; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); color: var(--cream); font: 700 .85rem var(--display); }
-.ride label input:checked + span { background: var(--cream); color: var(--road); }
-.ride label input:focus-visible + span { outline: 3px solid var(--mint); outline-offset: 2px; }
-.ride-go { width: 100%; min-height: 52px; border: 0; background: var(--yellow); color: var(--ink-on-yellow); font: 800 1rem var(--display); cursor: pointer; }
+/* ---------- hero: a scene from the driving game ---------- */
+html { overflow-x: clip; }
+.billboard.is-drive { width: 100vw; margin: -22px 0 0 calc(50% - 50vw) !important; height: calc(100svh - var(--bar-h) - 64px); min-height: 590px; max-height: 1000px; padding: clamp(18px, 4svh, 44px) 16px 16px !important; display: flex; flex-direction: column; align-items: flex-start; text-align: left; border: 0 !important; border-radius: 0; background: #1b1626 !important; isolation: isolate; }
+.hero-pic { position: absolute; inset: 0; z-index: -1; }
+.hero-pic img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; display: block; }
+.hero-pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(16,14,40,.62), rgba(16,14,40,.18) 30%, transparent 44%, transparent 56%, rgba(8,7,9,.88) 86%); }
+.is-drive .hero-art { display: none !important; }
+.is-drive .hero-kicker { color: var(--cream) !important; }
+.is-drive .hero-kicker::before { display: none; }
+.is-drive .hero-title { margin-top: 8px !important; font-size: clamp(2.2rem, 12.4vw, 6.6rem) !important; letter-spacing: 0 !important; }
+.is-drive .hero-sub { margin: 12px 0 0 !important; }
+.is-drive .hero-quote { margin: 12px 0 0 !important; color: var(--cream) !important; font-size: clamp(1.1rem, 4.6vw, 1.6rem) !important; }
+.hero-go { margin-top: auto; width: 100%; max-width: 460px; }
+.hero-go fieldset { border: 0; margin: 0 0 10px; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.hero-go legend { padding: 0 0 6px; font-weight: 700; font-size: .95rem; color: var(--cream); }
+.hero-go label { position: relative; }
+.hero-go input { position: absolute; inset: 0; opacity: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; }
+.hero-go label span { display: grid; place-items: center; min-height: 44px; border: 1px solid rgba(245,242,234,.55); background: rgba(11,11,12,.55); color: var(--cream); font: 700 .88rem var(--display); }
+.hero-go input:checked + span { background: var(--cream); color: var(--road); }
+.hero-go input:focus-visible + span { outline: 3px solid var(--mint); outline-offset: 2px; }
+.ride-go { width: 100%; min-height: 60px; border: 0; background: var(--yellow); color: var(--ink-on-yellow); font: 800 1.2rem var(--display); cursor: pointer; }
 .ride-go:disabled { background: var(--mustard); cursor: wait; }
-.ride-go:focus-visible { outline: 3px solid var(--mint); outline-offset: 2px; }
-.ride .ride-msg { margin: 8px 0 0; min-height: 1.5em; font-size: .92rem; }
-@media (min-width: 700px) { .ride { display: grid; grid-template-columns: 1.15fr 1fr; } .ride-pic img { height: 100%; object-fit: cover; } }
+.hero-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.hero-read, .ride-look { display: grid; place-items: center; min-height: 48px; border: 0; background: var(--cream); color: var(--road) !important; font: 700 .95rem var(--display); text-decoration: none; cursor: pointer; }
+.ride-look { background: rgba(11,11,12,.7); color: var(--cream) !important; border: 1px solid rgba(245,242,234,.55); }
+.ride-go:focus-visible, .hero-read:focus-visible, .ride-look:focus-visible { outline: 3px solid var(--mint); outline-offset: 2px; }
+.hero-go .ride-msg { margin: 8px 0 0; color: var(--cream); font-size: .95rem; }
+.hero-go .ride-msg:empty { display: none; }
+.at-hero .dash, .at-hero .notes-fab { visibility: hidden; }
+@media (min-aspect-ratio: 1/1) {
+  .billboard.is-drive { padding-left: max(24px, calc(50vw - 560px)) !important; padding-bottom: 32px !important; min-height: 540px; }
+  .is-drive .hero-title { font-size: clamp(2.6rem, 6.6vw, 6rem) !important; }
+  .hero-pic img { object-position: 60% 50%; }
+  .hero-pic::after { background: linear-gradient(90deg, rgba(14,12,32,.86), rgba(14,12,32,.5) 38%, transparent 64%); }
+}
 
 /* ---------- the 3D drive ---------- */
 .d3 { position: fixed; inset: 0; z-index: 75; background: #070b1c; color: var(--cream); overflow: hidden; overscroll-behavior: contain; }
@@ -131,8 +146,6 @@ body.is-locked .dash { display: none; }
 .d3-body.guide { width: 100%; max-width: none; margin: 0; }
 body:has(> .d3) .notes-sheet { z-index: 80; }
 .d3-body > .exit-body { max-width: 760px; margin: 0 auto; background: none !important; padding: 0 !important; }
-.ride-look { width: 100%; min-height: 48px; margin-top: 8px; border: 1px solid var(--line); background: none; color: var(--cream); font: 700 .92rem var(--display); cursor: pointer; }
-.ride-look:focus-visible { outline: 3px solid var(--mint); outline-offset: 2px; }
 .d3 [hidden] { display: none !important; }
 .d3-sound { margin-right: auto; padding: 0 12px; font-size: .82rem; }
 .d3:not(.is-game) .d3-sound { display: none; }
@@ -173,4 +186,4 @@ body:has(> .d3) .notes-sheet { z-index: 80; }
 @media (prefers-reduced-motion: reduce) { .d3-toast, .d3-ask, .d3-end, .d3-pop, .d3-panel { animation: none; } }
 @media (min-width: 700px) { .d3-pop { top: auto; bottom: 12px; margin: 0; right: auto; max-width: 300px; } .d3-low { max-width: 640px; grid-template-columns: 1fr 1fr; align-items: end; } .d3-read, .d3-row .d3-btn { min-height: 52px; } .d3-hint { bottom: 80px; } }
 @media (min-width: 700px) and (max-width: 1290px) { .d3-pop { bottom: 80px; } }
-@media print { .d3, .ride, .town { display: none !important; } }
+@media print { .d3, .hero-go, .hero-pic, .town { display: none !important; } }
