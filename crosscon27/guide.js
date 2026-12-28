@@ -114,7 +114,7 @@
     extras(root); nav(root); countUp(root); countdown(root); clocks(root); routeList(root); schedule(root); moods(root);
     rooms(root); vans(root); checklists(root); quizzes(root); games(root); hunt(root); saved(root); wordsearch(root);
     unscramble(root); bingo(root); gate(root); themeSplit(root); notes(); weather(root); nowLine(root); offline();
-    try { if (window.CC27Hud) CC27Hud.mount(root); if (window.CC27Drive) CC27Drive.mount(root); } catch (e) {}
+    try { if (window.CC27Hud) CC27Hud.mount(root); if (window.CC27Ride) CC27Ride.mount(root); if (window.CC27Drive) CC27Drive.mount(root); } catch (e) {}
     $("#signOut").addEventListener("click", function () { store.del("key"); location.reload(); });
   }
 

@@ -20,6 +20,17 @@
     dash.innerHTML = '<p class="dash-odo" aria-hidden="true"><b>0</b><span>mi</span><i>Canfield</i></p><button type="button" class="dash-gas">Hold to drive</button>';
     root.parentNode.appendChild(dash);
     var odo = dash.querySelector("b"), near = dash.querySelector("i"), gas = dash.querySelector(".dash-gas");
+    // a town's "Strange but true" line pops up once, when you roll past its sign at reading speed
+    var card = document.createElement("aside"); card.className = "town"; card.hidden = true; card.setAttribute("aria-label", "Town you are passing");
+    card.innerHTML = '<button type="button">Close</button><h2></h2><p></p>'; root.parentNode.appendChild(card);
+    var facts = window.CC27Ride ? CC27Ride.towns(root) : [], seen = {}, cardT = 0, lastMile = null;
+    card.querySelector("button").addEventListener("click", function () { card.hidden = true; });
+    function town(mile) {
+      if (lastMile !== null && mile > lastMile && mile - lastMile < 25) facts.forEach(function (f) {
+        if (f.m > lastMile && f.m <= mile && f.fact && !seen[f.m]) { seen[f.m] = 1; card.hidden = true; void card.offsetWidth; card.querySelector("h2").textContent = f.name + ", mile " + f.m; card.querySelector("p").textContent = f.fact; card.hidden = false; clearTimeout(cardT); cardT = setTimeout(function () { card.hidden = true; }, 9000); }
+      });
+      lastMile = mile;
+    }
     var secs = [].slice.call(root.querySelectorAll(".exit")).map(function (s, i) { return { s: s, h: s.querySelector(".exit-head"), b: s.querySelector(".exit-body"), side: i % 2 ? 1 : -1 }; });
     var stars = []; for (var i = 0; i < 70; i++) stars.push([Math.random(), Math.random(), Math.random() * 1.2 + .4]);
     var W, H, D, pos = 0, last = 0, vel = 0, rest = 0, raf = 0, pedal = false, wasOn = null;
@@ -94,13 +105,13 @@
       pos += (want - pos) * (1 - Math.exp(-dt / 110)); vel = (pos - was) / dt * 16;
       scene(p); shift();
       var mile = Math.round(p * TOTAL), t = TOWNS[0][0]; TOWNS.forEach(function (x) { if (x[1] <= mile) t = x[0]; });
-      odo.textContent = mile; near.textContent = t;
+      odo.textContent = mile; near.textContent = t; town(mile);
       rest = Math.abs(want - pos) < .02 && !pedal ? rest + 1 : 0;
       if (rest < 20) raf = requestAnimationFrame(frame);
     }
     function wake() {
       var o = on();
-      if (o !== wasOn) { wasOn = o; if (!o) clear(); }
+      if (o !== wasOn) { wasOn = o; if (!o) { clear(); card.hidden = true; } }
       rest = 0; if (o && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
     }
     function press(e) { if (e.type === "keydown" && e.key !== " " && e.key !== "Enter") return; e.preventDefault(); pedal = true; gas.classList.add("is-down"); wake(); }
