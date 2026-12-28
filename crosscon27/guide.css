@@ -701,3 +701,11 @@ a.call:hover { background: var(--yellow); color: var(--road); }
 .hf-btn { background: var(--road); border: 1px solid var(--line); color: var(--cream); border-radius: 999px; padding: 4px 10px; font: inherit; cursor: pointer; }
 .hf-btn.is-on { border-color: var(--yellow); background: rgba(242,194,48,.18); } .hf-btn:disabled { opacity: .5; cursor: default; }
 @media (min-width: 560px) { #sHub .hub-login { grid-template-columns: 1fr 9rem auto; align-items: center; } #sHub .hub-login .hub-msg { grid-column: 1 / -1; } }
+
+/* Read-the-whole-guide reminder, under the countdown */
+.readall { margin: 14px 0 0; padding: 18px 18px 20px; background: var(--red); color: #fff; border: 3px solid var(--cream); box-shadow: 0 0 0 3px var(--red); }
+.readall p { margin: 0 0 .5rem; color: #fff; }
+.readall .readall-k { font-family: var(--display); font-weight: 800; letter-spacing: .16em; font-size: .72rem; color: var(--yellow); }
+.readall .readall-h { font-family: var(--display); font-weight: 800; font-size: 1.55rem; line-height: 1.1; text-transform: uppercase; margin-bottom: .6rem; }
+.readall .readall-go { display: inline-block; margin-top: .4rem; padding: 12px 18px; background: var(--yellow); color: var(--ink-on-yellow); font-family: var(--display); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; text-decoration: none; }
+.readall .readall-go:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
