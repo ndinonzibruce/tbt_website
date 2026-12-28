@@ -1,7 +1,7 @@
-/* CrossCon27 guide: the "Take the drive" card. Loads drive3d.js only when it is tapped. */
+/* CrossCon27 guide: the hero: a scene from the driving game, with Play and Read buttons. Loads drive3d.js only when it is tapped. */
 (function () {
   "use strict";
-  var SRC = "drive3d.js?v=2", VANS = ["Bruce", "Caleb", "Stone", "Jason"], live = null, loading = null;
+  var SRC = "drive3d.js?v=3", VANS = ["Bruce", "Caleb", "Stone", "Jason"], live = null, loading = null;
   function calm() { return document.documentElement.getAttribute("data-motion") !== "on"; }
   function store(v) { try { if (v) localStorage.setItem("cc27-van", v); return localStorage.getItem("cc27-van"); } catch (e) { return v; } }
   function load() {
@@ -16,12 +16,18 @@
     });
   }
   function mount(root) {
-    var anchor = root.querySelector(".hud") || root.querySelector(".readall"); if (!anchor || root.querySelector(".ride")) return;
-    var c = document.createElement("section"); c.className = "ride"; c.setAttribute("aria-labelledby", "rideH");
-    c.innerHTML = '<div class="ride-pic"><img src="img/drive.webp" width="900" height="560" alt="A van on the highway at sunset with the Gateway Arch ahead" loading="lazy"></div><div class="ride-txt"><h2 id="rideH">Take the drive</h2><p>Get your van to St. Louis. Switch lanes, dodge traffic, grab the coffee, and answer the road signs by picking the right lane.</p><fieldset><legend>Ride in</legend></fieldset><button type="button" class="ride-go">Play the drive</button><button type="button" class="ride-look">Look around and read the guide</button><p class="ride-msg" role="status"></p></div>';
+    var board = root.querySelector(".billboard"), read = root.querySelector(".readall"); if (!board || root.querySelector(".hero-go")) return;
+    // the billboard becomes a full-width scene from the game; its own words stay as they are
+    board.classList.add("is-drive");
+    board.insertAdjacentHTML("afterbegin", '<picture class="hero-pic"><source media="(min-aspect-ratio: 1/1)" srcset="img/hero-wide.webp"><img src="img/hero-tall.webp" width="780" height="1560" alt="Our vans on the highway at sunset, with the Gateway Arch ahead"></picture>');
+    var c = document.createElement("div"); c.className = "hero-go";
+    c.innerHTML = '<fieldset><legend>Ride in</legend></fieldset><button type="button" class="ride-go">Play the drive</button><div class="hero-two"><a class="hero-read" href="#where-to">Read the guide</a><button type="button" class="ride-look">Look around</button></div><p class="ride-msg" role="status"></p>';
+    board.appendChild(c);
+    if (read) setTimeout(function () { board.parentNode.insertBefore(read, board.nextSibling); }, 0); // straight after the hero, so nobody misses it
+    c.querySelector(".hero-read").addEventListener("click", function (e) { var j = root.querySelector(".jump"); if (!j) return; e.preventDefault(); e.stopPropagation(); j.scrollIntoView({ behavior: calm() ? "auto" : "smooth" }); var h = j.querySelector("a"); if (h) h.focus({ preventScroll: true }); });
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { document.documentElement.classList.toggle("at-hero", es[0].isIntersecting); }, { rootMargin: "-60% 0px 0px 0px" }).observe(board);
     var fs = c.querySelector("fieldset"), mine = store() || "Bruce", go = c.querySelector(".ride-go"), look = c.querySelector(".ride-look"), msg = c.querySelector(".ride-msg");
-    VANS.forEach(function (v) { var l = document.createElement("label"); l.innerHTML = '<input type="radio" name="ridevan" value="' + v + '"' + (v === mine ? " checked" : "") + '><span>' + v + '\u2019s van</span>'; l.firstChild.addEventListener("change", function () { mine = v; store(v); }); fs.appendChild(l); });
-    anchor.parentNode.insertBefore(c, anchor);
+    VANS.forEach(function (v) { var l = document.createElement("label"); l.innerHTML = '<input type="radio" name="ridevan" aria-label="' + v + '\u2019s van" value="' + v + '"' + (v === mine ? " checked" : "") + '><span>' + v + '</span>'; l.firstChild.addEventListener("change", function () { mine = v; store(v); }); fs.appendChild(l); });
     function start(game) {
       if (live) return; go.disabled = look.disabled = true; msg.textContent = "Warming up the van\u2026";
       Promise.all([load(), document.fonts && document.fonts.ready]).then(function () {
