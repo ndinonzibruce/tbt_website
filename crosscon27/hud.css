@@ -232,3 +232,5 @@ body:has(> .d3) .notes-sheet { z-index: 80; }
 .is-dash .d3-toast { top: 38%; max-width: calc(100% - 24px); text-align: center; font-size: 1.15rem; }
 @media (min-width: 700px) { .sd-pick { right: auto; width: 400px; bottom: 24px; left: 24px; border: 2px solid var(--yellow); padding: 20px; } .is-dash .d3-end { margin: 0; left: auto; right: 24px; bottom: 24px; } }
 @media (max-height: 520px) { .sd-line { min-height: 0; } .sd-pick { bottom: 0; top: 0; align-content: center; padding: 8px 16px; } .sd-meter { top: 66px; } }
+
+@media (max-height: 720px) and (max-width: 699px) { .is-dash .d3-end li { padding-block: 3px; } .is-dash .d3-end .d3-best { margin: 0; } }
