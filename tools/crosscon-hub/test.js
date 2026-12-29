@@ -12,6 +12,10 @@ r = call({ action: "save", code: "tc", name: "Kate M.", pin: "1234", games: { bi
 env.ctx.MIN_GAP_MS = 0;
 r = call({ action: "save", code: "tc", name: "Kate M.", pin: "1234", games: { bibleQuiz: 3 } }); assert(r.ok && r.points === 332, "scores never go down");
 r = call({ action: "board", code: "tc" }, "GET"); assert(r.players[0].name === "Kate M." && r.vans.find(v => v.van === "Bruce").points === 332);
+assert(r.games.includes("dash"), "board says which games it knows");
+r = call({ action: "save", code: "tc", name: "Kate M.", pin: "1234", games: { dash: 8421 } }); assert(r.ok && r.points === 332 + 210 && r.data.g.dash === 8421, "dash keeps the score and adds points: " + r.points);
+r = call({ action: "save", code: "tc", name: "Kate M.", pin: "1234", games: { dash: 9e9 } }); assert(r.data.g.dash === 40000 && r.points === 332 + 300, "dash capped");
+r = call({ action: "board", code: "tc" }, "GET"); assert(r.players[0].g.dash === 40000 && r.feed.some(f => f.text === "Kate M. ran Staff Dash: 8,421."));
 const id = r.feed[0].id; r = call({ action: "react", code: "tc", name: "Kate M.", pin: "1234", id, emoji: "fire" }); assert(r.ok);
 r = call({ action: "react", code: "tc", name: "Kate M.", pin: "1234", id, emoji: "<script>" }); assert(!r.ok, "only fixed reactions");
 for (let i = 0; i < 9; i++) call({ action: "join", code: "tc", name: "Kate M.", pin: "0000", van: "Bruce" });

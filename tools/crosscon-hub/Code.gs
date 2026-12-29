@@ -30,8 +30,11 @@ var GAMES = {
   wordsearch: { label: "the word search",      per: 5,  max: 150 },
   hunt:       { label: "the scavenger hunt",   per: 1,  max: 250 },
   unscramble: { label: "the unscramble",       per: 5,  max: 100 },
-  streak:     { label: "the daily streak",     per: 10, max: 100 }
+  streak:     { label: "the daily streak",     per: 10, max: 100 },
+  dash:       { label: "Staff Dash",           div: 40, cap: 40000, max: 300 } // units are the best score; every 40 is a point
 };
+function capOf(g) { return g.div ? g.cap : Math.floor(g.max / g.per); }
+function ptsOf(g, units) { return g.div ? Math.min(g.max, Math.floor(units / g.div)) : units * g.per; }
 
 function setup() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -120,10 +123,10 @@ function save(r) {
   var prev = parseJson(pl.v[P.GAMES]).g || {}, next = {}, total = 0, events = [];
   var sent = r.games && typeof r.games === "object" ? r.games : {};
   Object.keys(GAMES).forEach(function (k) {
-    var g = GAMES[k], units = Math.max(0, Math.min(Math.floor(Number(sent[k]) || 0), Math.floor(g.max / g.per)));
+    var g = GAMES[k], units = Math.max(0, Math.min(Math.floor(Number(sent[k]) || 0), capOf(g)));
     var had = Math.max(0, Math.floor(Number(prev[k]) || 0));
     if (units < had) units = had; // scores only go up; nobody loses points by switching phones
-    next[k] = units; total += units * g.per;
+    next[k] = units; total += ptsOf(g, units);
     if (units > had) events.push({ k: k, up: units - had, now: units });
   });
   var tail = r.extra && typeof r.extra === "object" ? r.extra : {}; // small state the games need to resume (best times, ticked cells)
@@ -137,6 +140,7 @@ function clip(o) { var s = JSON.stringify(o || {}); return s.length > 4000 ? {} 
 function feedLine(name, ev) {
   var g = GAMES[ev.k];
   if (ev.k === "streak") return name + " is on a " + ev.now + "-day streak.";
+  if (ev.k === "dash") return name + " ran Staff Dash: " + String(ev.now).replace(/\B(?=(\d{3})+$)/g, ",") + ".";
   return name + " scored in " + g.label + " (" + ev.now * g.per + " pts).";
 }
 function addFeed(name, van, text) {
@@ -175,7 +179,7 @@ function board() {
     Object.keys(rx).forEach(function (k) { if (rx[k].length) counts[k] = rx[k]; });
     feed.push({ id: String(fv[j][0]), t: Number(fv[j][1]), name: String(fv[j][2]), van: String(fv[j][3]), text: String(fv[j][4]), rx: counts });
   }
-  return { ok: true, players: players, vans: VANS.map(function (v) { return vans[v]; }), feed: feed, now: Date.now() };
+  return { ok: true, players: players, vans: VANS.map(function (v) { return vans[v]; }), feed: feed, games: Object.keys(GAMES), now: Date.now() };
 }
 
 function out(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }

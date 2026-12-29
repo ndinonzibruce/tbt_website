@@ -1,5 +1,15 @@
 /* Sound for Staff Dash, made in the browser (no recordings). Each world has its own tune, background and street sounds. All tunes are original. */
 const hz = (m) => 440 * 2 ** ((m - 69) / 12), rnd = Math.random;
+// ---------- the things people say when they get bumped ----------
+const VOWELS = { a: [760, 1220, 2550], o: [490, 880, 2400], u: [330, 800, 2250], e: [540, 1820, 2550], i: [310, 2250, 3000] };
+const HISS = { h: ["bandpass", 1500, .8, .25], ch: ["highpass", 2800, .8, .55], f: ["bandpass", 5200, .6, .3], sh: ["bandpass", 3000, 1.2, .6], t: ["highpass", 3800, .7, .5], p: ["bandpass", 900, 1, .4], kh: ["bandpass", 1350, 2, .8] };
+const VOICES = [[128, 1], [225, 1.16], [152, 1.03], [255, 1.2], [112, .97], [300, 1.28]]; // pitch, size of the voice
+// [from vowel, to vowel, seconds, pitch at the start, pitch at the end] or [breath sound, seconds]
+const SPEECH = {
+  ouch: [["a", "u", .27, 1.3, .92], ["ch", .12]], ow: [["a", "u", .42, 1.4, .78]], oof: [["u", "u", .17, 1.15, .82], ["f", .14]], hey: [["h", .06], ["e", "i", .32, 1.05, 1.4]],
+  whoa: [["u", "o", .1, .95, 1.2], ["o", "a", .3, 1.3, .8]], watch: [["u", "a", .17, 1, 1.25], ["ch", .08], ["i", "i", .11, 1.3, 1.05], ["t", .04]], ay: [["a", "i", .34, 1.4, .88]],
+  ope: [["o", "u", .15, 1.3, 1.15], ["p", .05]], eish: [["e", "i", .26, 1.2, .85], ["sh", .26]], yoh: [["i", "o", .09, 1.1, 1.35], ["o", "o", .34, 1.35, .8]], akh: [["a", "a", .22, 1.3, .95], ["kh", .2]]
+};
 export function makeSound(ac, id) {
   const out = ac.createDynamicsCompressor(), master = ac.createGain(), music = ac.createGain(), amb = ac.createGain(), room = ac.createDelay(.5), fb = ac.createGain(), wet = ac.createGain();
   out.threshold.value = -14; out.ratio.value = 5; master.gain.value = { stl: 1.8, ysu: 1.75, byo: 1.5, leb: .85 }[id]; music.gain.value = .5; amb.gain.value = .6; music.connect(master); amb.connect(master); master.connect(out); out.connect(ac.destination);
@@ -61,6 +71,11 @@ export function makeSound(ac, id) {
     level(m, a) { const t = ac.currentTime; music.gain.setTargetAtTime(m, t, .25); amb.gain.setTargetAtTime(a, t, .25); },
     step(soft) { hiss(ac.currentTime, .045, soft ? .05 : .09, "lowpass", 480, .8, master); }, land() { osc("sine", 110, ac.currentTime, .1, env(ac.currentTime, .002, .22, .1, master), 55); },
     crash() { const t = ac.currentTime; hiss(t, .3, .32, "bandpass", 900, .6, master); osc("sine", 120, t, .25, env(t, .002, .4, .25, master), 45); },
+    say(word, who, late = 0) { let t = ac.currentTime + .03 + late; const [f0, k] = VOICES[who % VOICES.length], v = .62 / master.gain.value; // one short word from one person
+      for (const [a, b, len, p, q] of SPEECH[word] || SPEECH.ouch) {
+        if (HISS[a]) { const [type, f, n, amt] = HISS[a]; hiss(t, b, amt * v, type, f, n, master, .01); t += b * .8; continue; }
+        const g = ac.createGain(), o = ac.createOscillator(); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .018); g.gain.setValueAtTime(v, t + len * .55); g.gain.linearRampToValueAtTime(.0001, t + len + .03); g.connect(master);
+        o.type = "sawtooth"; o.frequency.setValueAtTime(f0 * p, t); o.frequency.linearRampToValueAtTime(f0 * q, t + len); VOWELS[a].forEach((f, i) => { const l = filt("bandpass", f * k, [6, 9, 11][i], ac.createGain()), m = ac.createGain(); l.disconnect(); l.connect(m); m.gain.value = [1.5, 1, .4][i]; m.connect(g); l.frequency.setValueAtTime(f * k, t); l.frequency.linearRampToValueAtTime(VOWELS[b][i] * k, t + len); o.connect(l); }); o.start(t); o.stop(t + len + .06); t += len; } },
     sip() { const t = ac.currentTime; hiss(t, .05, .3, "highpass", 2500, .7, master); hiss(t + .06, .55, .1, "highpass", 5200, .7, master, .02); },
     cheer(big) { const t = ac.currentTime + .02, len = big ? 2.8 : .7; for (let i = 0; i < (big ? 90 : 16); i++) hiss(t + rnd() * len, .02, .05 + rnd() * .09, "bandpass", 1100 + rnd() * 1500, 1.2, master); for (let i = 0; i < (big ? 7 : 2); i++) { const f = 260 + rnd() * 330, a = t + rnd() * .3, l = len * (.5 + rnd() * .4), v = filt("bandpass", 1000, 1.1, env(a, .15, .05, l, master)); osc("sawtooth", f, a, l, v, f * 1.4); } },
     bells() { const t = ac.currentTime + .3; if (id !== "stl") [0, 1, 2].forEach((i) => bell([67, 62, 64][i], t + i * .6, .13, 2, master)); },
