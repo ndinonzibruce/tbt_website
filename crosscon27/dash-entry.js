@@ -1,7 +1,7 @@
 /* CrossCon27 guide: the Staff Dash banner in the header and its row under "Games and fun". Loads dash.js only when it is tapped. */
 (function () {
   "use strict";
-  var SRC = "dash.js?v=1", live = null, loading = null;
+  var SRC = "dash.js?v=2", live = null, loading = null;
   function calm() { return document.documentElement.getAttribute("data-motion") !== "on"; }
   function load() {
     if (window.CC27Dash) return Promise.resolve();

@@ -38,6 +38,14 @@ function drinkShape(d) { // the plain parts, and the band the label wraps around
   if (kind === "cup") return [[cyl(.33, .24, .84, 0, 0, 0, "#fbf7ee"), cyl(.36, .36, .07, 0, .45, 0, "#ffffff"), cyl(.29, .33, .06, 0, .51, 0, "#f1ece0"), cyl(.05, .05, .02, .16, .55, 0, c)], band(.318, .262, .54, -.02)];
   return [[cyl(.31, .24, .84, 0, 0, 0, c), cyl(.32, .31, .08, 0, .45, 0, "#e8f4f6"), box(.15, .15, .15, .1, .5, .06, "#f2fbfd", (g) => g.rotateY(.5)), box(.14, .14, .14, -.1, .5, -.05, "#e3f3f7", (g) => g.rotateY(1)), cyl(.025, .025, .6, .12, .68, -.1, "#e23a4c", (g) => g.rotateZ(-.2))], band(.302, .254, .46, 0)];
 }
+// ---------- country flags, 30 by 20 (drawn, since flag emoji are missing on some computers) ----------
+const star = (x, y, r) => Array.from({ length: 10 }, (_, i) => { const a = i * Math.PI / 5 - Math.PI / 2, q = i % 2 ? r * .4 : r; return (x + Math.cos(a) * q).toFixed(2) + "," + (y + Math.sin(a) * q).toFixed(2); }).join(" "), bands = (c) => c.map((k, i) => `<path fill="${k}" d="M0 ${(20 * i / c.length).toFixed(2)}h30v${(20 / c.length + .05).toFixed(2)}H0z"/>`).join("");
+const US = bands(Array.from({ length: 13 }, (_, i) => (i % 2 ? "#ffffff" : "#b22234"))) + '<path fill="#3c3b6e" d="M0 0h13v10.77H0z"/>' + [5, 4, 5, 4].map((n, r) => Array.from({ length: n }, (_, i) => `<circle fill="#fff" r=".62" cx="${1.5 + i * 2.5 + (r % 2 ? 1.25 : 0)}" cy="${1.6 + r * 2.5}"/>`).join("")).join("");
+const FLAGS = {
+  stl: ["United States", US], ysu: ["United States", US],
+  byo: ["Zimbabwe", bands(["#319208", "#ffd200", "#de2010", "#000000", "#de2010", "#ffd200", "#319208"]) + `<path fill="#fff" stroke="#000" stroke-width=".7" d="M-1-.7 14 10-1 20.7z"/><polygon fill="#de2010" points="${star(4.7, 10, 3.9)}"/><path fill="#ffd200" stroke="#7a5a00" stroke-width=".2" d="M3.2 12.6h3v-.8h-.7l.5-2.2c.2-1-.4-1.7-1.1-1.9l.1-.9-1.2-.3-.8.6.8.2-.2 1.6c-.3 1 0 2.100.5 2.900h-.9z"/>`],
+  leb: ["Lebanon", '<path fill="#ed1c24" d="M0 0h30v20H0z"/><path fill="#fff" d="M0 5h30v10H0z"/><path fill="#00a651" d="M15 5.4 17 7.300h-1l2.200 1.700h-1.200l2.600 1.900h-1.500l2.200 1.900h-4.500v1.700h-1.600v-1.700H9.700l2.200-1.900h-1.500L13 9h-1.200L14 7.300h-1z"/>']
+};
 const tex = (w, h, f, rep) => { const c = document.createElement("canvas"); c.width = w; c.height = h; f(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
 
 export function open(opts) {
@@ -148,7 +156,7 @@ export function open(opts) {
   function visit(id, focus) { if (id !== world || !place) setWorld(id); mark(".sd-where", id, focus); words(); clock = 0; }
   function picker() { mode = "pick"; levels(); clearProps(); G = null; FRIENDS.forEach((n) => { if (pals[n]) pals[n].visible = false; }); streak.visible = shield.visible = false; STAFF.forEach((n) => { const o = cast[n]; o.scale.setScalar(o.userData.s); o.position.set(0, 0, -6); o.rotation.set(0, 0, 0); }); q(".d3-end").hidden = q(".d3-steer").hidden = q(".d3-score").hidden = q(".sd-meter").hidden = true; q(".sd-pick").hidden = false; hint(""); visit(world); choose(who); }
   STAFF.forEach((n) => { cast[n].userData.s = cast[n].scale.x; const b = document.createElement("button"); b.type = "button"; b.className = "d3-btn"; b.dataset.v = n; b.setAttribute("role", "radio"); b.textContent = WHO[n].name; q(".sd-people").appendChild(b); });
-  IDS.forEach((n) => { const b = document.createElement("button"); b.type = "button"; b.className = "d3-btn"; b.dataset.v = n; b.setAttribute("role", "radio"); b.textContent = WORLDS[n].name; q(".sd-where").appendChild(b); });
+  IDS.forEach((n) => { const b = document.createElement("button"); b.type = "button"; b.className = "d3-btn"; b.dataset.v = n; b.setAttribute("role", "radio"); b.innerHTML = `<svg viewBox="0 0 30 20" width="30" height="20" role="img" aria-label="${FLAGS[n][0]}">${FLAGS[n][1]}</svg><span>${WORLDS[n].name}</span>`; q(".sd-where").appendChild(b); });
 
   // ---------- camera and loop ----------
   const look = new V(), pos = new V(); let W = 1, H = 1; const lookA = new V(), tall = () => H > W;

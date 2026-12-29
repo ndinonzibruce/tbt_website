@@ -212,7 +212,8 @@ body:has(> .d3) .notes-sheet { z-index: 80; }
 .sd-who { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .sd-who button { padding: 0 2px; font-size: .86rem; border: 2px solid rgba(245,242,234,.4); }
 .sd-who [aria-checked="true"] { background: var(--cream); color: #0b0b0c; border-color: var(--cream); }
-.sd-where button { font-size: clamp(.6rem, 2.75vw, .76rem); padding-inline: 2px; }
+.sd-where button { font-size: clamp(.6rem, 2.75vw, .76rem); padding: 7px 2px 5px; display: grid; justify-items: center; gap: 4px; min-height: 56px; }
+.sd-where svg { display: block; outline: 1px solid rgba(128,128,128,.55); overflow: hidden; }
 .is-dash .d3-ask { top: calc(80px + env(safe-area-inset-top)); z-index: 2; }
 .is-dash:has(.d3-ask:not([hidden])) .sd-meter { visibility: hidden; }
 .is-dash .d3-ask div { grid-template-columns: repeat(3, minmax(0, 1fr)); }
