@@ -223,6 +223,10 @@ body:has(> .d3) .notes-sheet { z-index: 80; }
 .sd-meter i { display: block; height: 100%; background: var(--yellow); transform: scaleX(0); transform-origin: left; }
 .sd-meter.is-on { background: var(--yellow); } .sd-meter.is-on p { color: var(--ink-on-yellow); } .sd-meter.is-on i { background: #c0392b; }
 .is-dash .sd-jump { flex-direction: column; gap: 0; background: var(--yellow); color: var(--ink-on-yellow); border-color: var(--yellow); }
+.is-dash .d3-steer button { min-height: 64px; font-size: 1rem; }
+.is-dash .d3-steer .sd-halt, .is-dash .d3-steer .sd-slide { min-height: 52px; }
+.is-dash .sd-slide { grid-column: span 2; }
+.sd-halt[aria-pressed="true"] { background: var(--mint) !important; color: #06201d; border-color: var(--mint) !important; }
 .is-dash .d3-pts .is-late { color: #ff9d8a; }
 .is-dash .d3-toast { top: 38%; max-width: calc(100% - 24px); text-align: center; font-size: 1.15rem; }
 @media (min-width: 700px) { .sd-pick { right: auto; width: 400px; bottom: 24px; left: 24px; border: 2px solid var(--yellow); padding: 20px; } .is-dash .d3-end { margin: 0; left: auto; right: 24px; bottom: 24px; } }
