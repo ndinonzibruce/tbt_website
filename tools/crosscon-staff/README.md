@@ -12,3 +12,5 @@ Build `crosscon27/dash.js` from the repo root, with `three@0.170` and `esbuild` 
     NODE_PATH=<deps>/node_modules esbuild tools/crosscon-staff/dash.src.js --bundle --minify --format=iife --global-name=CC27Dash --outfile=crosscon27/dash.js
 
 Open it with `CC27Dash.open({ calm, back, onClose })`. Its styles are the "Staff Dash" part of `crosscon27/hud.css`.
+
+`crosscon27/dash-entry.js` puts its row under "Games and fun" in the guide. After a rebuild, bump `dash.js?v=` there and in `sw.js`, and `GUIDE_VERSION`.
