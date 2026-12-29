@@ -1,8 +1,8 @@
 /* Keeps the CrossCon27 guide working with no signal. The content stays encrypted in the
    cache too. Bump GUIDE_VERSION whenever guide.enc.json, guide.js, guide.css or index.html change. */
-var GUIDE_VERSION = "35";
+var GUIDE_VERSION = "36";
 var CACHE = "cc27-guide-v" + GUIDE_VERSION;
-var CORE = ["./", "index.html", "guide.css?v=12", "guide.js?v=13", "hud.css?v=5", "hud.js?v=1", "drive.js?v=2", "drive-entry.js?v=4", "drive3d.js?v=4", "img/hero-tall.webp", "img/hero-wide.webp", "hub.js?v=1", "guide.enc.json?v=22", "../images/favicon.png?v=6"];
+var CORE = ["./", "index.html", "guide.css?v=12", "guide.js?v=14", "hud.css?v=6", "hud.js?v=1", "drive-entry.js?v=5", "tidy.js?v=1", "drive3d.js?v=4", "img/hero-tall.webp", "img/hero-wide.webp", "hub.js?v=1", "guide.enc.json?v=23", "../images/favicon.png?v=6"];
 for (var i = 1; i <= 24; i++) CORE.push("img/icon-" + (i < 10 ? "0" : "") + i + ".svg");
 ["hero.svg", "icon-25.svg", "qr-guide.svg", "qr-spotify.svg", "qr-apple-music.svg", "qr-iphone.svg", "qr-android.svg", "bag-bible.svg", "bag-journal.svg", "bag-bottle.svg", "bag-snacks.svg", "bag-layer.svg", "bag-charger.svg"].forEach(function (f) { CORE.push("img/" + f); });
 
