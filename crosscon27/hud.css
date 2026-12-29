@@ -242,4 +242,14 @@ body:has(> .d3) .notes-sheet { z-index: 80; }
 .dash-row span { font-size: .92rem; font-weight: 600; }
 .dash-row svg { flex: none; fill: currentColor; }
 .dash-row p { margin: 0; color: var(--cream); } .dash-row p:not(:empty) { padding: 8px 0; }
-@media print { .dash-row { display: none; } }
+/* its banner in the header */
+.dash-top { width: 100vw; margin: -22px 0 0 calc(50% - 50vw); background: var(--yellow); }
+.dash-top button { width: 100%; height: 84px; display: flex; align-items: center; gap: 8px; padding: 0 0 0 12px; border: 0; background: none; color: var(--ink-on-yellow); text-align: left; cursor: pointer; }
+.dash-top button:focus-visible { outline: 3px solid var(--road); outline-offset: -5px; }
+.dash-top svg { flex: none; fill: currentColor; }
+.dash-top span { flex: 1; min-width: 0; } .dash-top small, .dash-top b { display: block; color: inherit; font-family: var(--display); }
+.dash-top small { font-size: .84rem; font-weight: 700; line-height: 1.2; } .dash-top b { font-size: clamp(1.15rem, 5.2vw, 1.5rem); font-weight: 800; line-height: 1.1; }
+.dash-top img { flex: none; height: 84px; width: min(56vw, 235px); object-fit: cover; object-position: 20% 50%; }
+.billboard.is-drive.has-dash { margin-top: 0 !important; height: calc(100svh - var(--bar-h) - 148px); min-height: 500px; }
+@media (min-width: 700px) { .dash-top button { padding: 0 max(24px, calc(50vw - 560px)); gap: 14px; } .dash-top span { flex: none; margin-right: auto; } .dash-top b { font-size: 1.8rem; } }
+@media print { .dash-row, .dash-top { display: none; } }
