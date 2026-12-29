@@ -225,6 +225,7 @@ body:has(> .d3) .notes-sheet { z-index: 80; }
 .is-dash .sd-jump { flex-direction: column; gap: 0; background: var(--yellow); color: var(--ink-on-yellow); border-color: var(--yellow); }
 .is-dash .d3-steer button { min-height: 64px; font-size: 1rem; }
 .is-dash .d3-steer .sd-halt, .is-dash .d3-steer .sd-slide { min-height: 52px; }
+.is-dash .d3-hint { top: auto; bottom: calc(148px + env(safe-area-inset-bottom)); }
 .is-dash .sd-slide { grid-column: span 2; }
 .sd-halt[aria-pressed="true"] { background: var(--mint) !important; color: #06201d; border-color: var(--mint) !important; }
 .is-dash .d3-pts .is-late { color: #ff9d8a; }
