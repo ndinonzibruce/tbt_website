@@ -23,8 +23,8 @@
     var c = document.createElement("div"); c.className = "hero-go";
     c.innerHTML = '<fieldset><legend>Ride in</legend></fieldset><button type="button" class="ride-go">Play the drive</button><div class="hero-two"><a class="hero-read" href="#where-to">Read the guide</a><button type="button" class="ride-look">Look around</button></div><p class="ride-msg" role="status"></p>';
     board.appendChild(c);
-    if (read) setTimeout(function () { board.parentNode.insertBefore(read, board.nextSibling); }, 0); // straight after the hero, so nobody misses it
-    c.querySelector(".hero-read").addEventListener("click", function (e) { var j = root.querySelector(".jump"); if (!j) return; e.preventDefault(); e.stopPropagation(); j.scrollIntoView({ behavior: calm() ? "auto" : "smooth" }); var h = j.querySelector("a"); if (h) h.focus({ preventScroll: true }); });
+    if (read) { board.parentNode.insertBefore(read, board.nextSibling); } // straight after the hero, so nobody misses it
+    c.querySelector(".hero-read").addEventListener("click", function (e) { var j = root.querySelector(".jump"); if (!j) return; e.preventDefault(); e.stopPropagation(); j.scrollIntoView({ behavior: calm() ? "auto" : "smooth" });  });
     if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { document.documentElement.classList.toggle("at-hero", es[0].isIntersecting); }, { rootMargin: "-60% 0px 0px 0px" }).observe(board);
     var fs = c.querySelector("fieldset"), mine = store() || "Bruce", go = c.querySelector(".ride-go"), look = c.querySelector(".ride-look"), msg = c.querySelector(".ride-msg");
     VANS.forEach(function (v) { var l = document.createElement("label"); l.innerHTML = '<input type="radio" name="ridevan" aria-label="' + v + '\u2019s van" value="' + v + '"' + (v === mine ? " checked" : "") + '><span>' + v + '</span>'; l.firstChild.addEventListener("change", function () { mine = v; store(v); }); fs.appendChild(l); });
