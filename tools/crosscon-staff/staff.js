@@ -9,6 +9,22 @@ const HR = { x: .66, y: .74, z: .64 }; // head half-sizes
 const onHead = (x, y, lift = 0) => HR.z * Math.sqrt(Math.max(0, 1 - (x / HR.x) ** 2 - (y / HR.y) ** 2)) + lift;
 const mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return o; };
 const ball = (r, m, x, y, z, sx = 1, sy = 1, sz = 1) => { const o = mesh(new THREE.SphereGeometry(r, 28, 20), m, x, y, z); o.scale.set(sx, sy, sz); return o; };
+// ---------- shoes: sneakers with an N or a swoosh on both sides and the heel, or sheepskin boots ----------
+const FOOT = { x: .185, y: .155, z: .31, cy: -.425, cz: .09 }, KM = {}; const kmat = (k, c, r) => { const m = KM[k] = KM[k] || mat(c, r); m.side = THREE.DoubleSide; return m; };
+// a painted stripe that follows the curve of the shoe. pts are [along, up, half width]; side is 1, -1 or 0 for the heel
+function stripe(pts, side, m) {
+  const pos = [], idx = [], c = new THREE.CatmullRomCurve3(pts.map(([a, u, w]) => V(a, u, w)), false, "centripetal"), n = pts.length === 2 ? 8 : 26, at = (a, u) => { if (side) return [side * (FOOT.x * Math.sqrt(Math.max(.02, 1 - (a / FOOT.z) ** 2 - (u / FOOT.y) ** 2)) + .007), u + FOOT.cy, a + FOOT.cz]; return [a, u + FOOT.cy, FOOT.cz - FOOT.z * Math.sqrt(Math.max(.02, 1 - (a / FOOT.x) ** 2 - (u / FOOT.y) ** 2)) - .007]; };
+  for (let i = 0; i <= n; i++) { const p = c.getPoint(i / n), t = c.getTangent(i / n), l = Math.hypot(t.x, t.y) || 1; for (let j = 0; j < 4; j++) { const k = (j / 3 * 2 - 1) * p.z; pos.push(...at(p.x - t.y / l * k, p.y + t.x / l * k)); if (i < n && j < 3) { const q = i * 4 + j; idx.push(q, q + 1, q + 4, q + 1, q + 5, q + 4); } } }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); const o = mesh(g, m); o.castShadow = false; return o;
+}
+function kicks(kind, shoe) {
+  const p = [];
+  if (kind === "boot") { const fur = kmat("fur", 0xf3e6d2, 1), sole = kmat("tread", 0xd9c3a0, .9); p.push(ball(1, shoe, 0, -.44, .07, .2, .14, .3), ball(1, sole, 0, -.545, .07, .205, .058, .31), mesh(new THREE.CylinderGeometry(.205, .19, .32, 24), shoe, 0, -.3, 0)); const cuff = mesh(new THREE.TorusGeometry(.185, .055, 10, 24), fur, 0, -.135, 0); cuff.rotation.x = Math.PI / 2; p.push(cuff); for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; p.push(ball(.058, fur, Math.cos(a) * .2, -.13 + (i % 2) * .02, Math.sin(a) * .2)); } p.push(mesh(new THREE.BoxGeometry(.018, .26, .02), sole, 0, -.3, -.198)); return p; }
+  p.push(ball(1, shoe, 0, FOOT.cy, FOOT.cz, FOOT.x, FOOT.y, FOOT.z), ball(1, kmat("sole", 0xffffff, .7), 0, -.54, FOOT.cz, FOOT.x * 1.06, .06, FOOT.z * 1.05)); for (const i of [0, 1, 2]) p.push(mesh(new THREE.BoxGeometry(.13, .018, .03), kmat("lace", kind === "n" ? 0xffffff : 0x1a1a1c, .8), 0, -.28 - i * .024, .15 + i * .055));
+  if (kind === "n") { const m = kmat("n", 0x17294d, .7); for (const s of [1, -1]) { const w = .085, x = -.01; p.push(stripe([[x + w * s, -.062, .021], [x + w * s, .082, .021]], s, m), stripe([[x + w * s, .075, .024], [x - w * s, -.055, .024]], s, m), stripe([[x - w * s, -.062, .021], [x - w * s, .082, .021]], s, m)); } p.push(stripe([[-.055, -.05, .016], [-.055, .07, .016]], 0, m), stripe([[-.055, .065, .018], [.055, -.045, .018]], 0, m), stripe([[.055, -.05, .016], [.055, .07, .016]], 0, m)); }
+  else { const m = kmat("swoosh", 0x111113, .6); for (const s of [1, -1]) p.push(stripe([[.15, .058, .003], [.125, .005, .024], [.075, -.035, .034], [0, -.018, .024], [-.09, .03, .013], [-.19, .088, .002]], s, m)); p.push(stripe([[.08, .05, .002], [.06, .01, .014], [.03, -.01, .02], [-.02, .008, .013], [-.095, .06, .002]], 0, m)); }
+  return p;
+}
 // join the still parts of each joint that share a material, so a phone draws dozens of pieces instead of hundreds
 function bake(g) {
   g.children.filter((c) => c.isGroup).forEach(bake); const by = new Map();
@@ -55,9 +71,9 @@ function glasses(col, r, op = 1) {
   const b = new THREE.CatmullRomCurve3([V(-.065, .06, onHead(0, .05, .1)), V(0, .09, onHead(0, .05, .125)), V(.065, .06, onHead(0, .05, .1))]); g.add(mesh(new THREE.TubeGeometry(b, 10, r, 8), m)); return g;
 }
 const WHO = {
-  bruce: { skin: 0x7a4a2e, top: 0x25406f, legs: 0x4a4f57, shoes: 0xf2efe8, tall: 1.03, wide: 1.1, sleeve: 1 },
-  olivia: { skin: 0xd9a27c, top: 0xf6f3ee, legs: 0xb59a84, shoes: 0xf2efe8, tall: .96, wide: .94, sleeve: .36 },
-  caleb: { skin: 0xf0c4a8, top: 0x8a5a34, legs: 0x3a4a63, shoes: 0x6b4a33, tall: 1.06, wide: 1.02, sleeve: .82 },
+  bruce: { skin: 0x7a4a2e, top: 0x25406f, legs: 0x4a4f57, shoes: 0xaab0b5, kicks: "n", tall: 1.03, wide: 1.1, sleeve: 1 },
+  olivia: { skin: 0xd9a27c, top: 0xf6f3ee, legs: 0xb59a84, shoes: 0xa86f3c, kicks: "boot", tall: .96, wide: .94, sleeve: .36 },
+  caleb: { skin: 0xf0c4a8, top: 0x8a5a34, legs: 0x3a4a63, shoes: 0xf7f6f2, kicks: "swoosh", tall: 1.06, wide: 1.02, sleeve: .82 },
   ashleigh: { skin: 0xf3cbb2, top: 0x7c2233, legs: 0x39404d, shoes: 0x5a3a2c, tall: .98, wide: .94, sleeve: 1 }
 };
 export const STAFF = Object.keys(WHO);
@@ -69,7 +85,7 @@ export function makeStaff(name, skinTone, hairTone) {
   const tp = [[0, 0], [.4, .01], [.45, .1], [.44, .4], [.47, .72], [.43, .95], [.27, 1.09], [.17, 1.14], [0, 1.15]].map((p) => new THREE.Vector2(p[0], p[1])); const torso = mesh(new THREE.LatheGeometry(new THREE.SplineCurve(tp).getPoints(40), 40), top, 0, .92, 0); torso.scale.set(o.wide, 1, .74); body.add(torso);
   body.add(mesh(new THREE.CylinderGeometry(.155, .17, .3, 20), skin, 0, 2.06, 0));
   const limbs = {}; for (const s of [-1, 1]) {
-    const L = new THREE.Group(); L.position.set(s * .2 * o.wide, 1.0, 0); const th = mesh(new THREE.CapsuleGeometry(.165, .3, 6, 16), legs, 0, -.2, 0); L.add(th); const kn = new THREE.Group(); kn.position.y = -.42; kn.add(mesh(new THREE.CapsuleGeometry(.145, .26, 6, 16), legs, 0, -.18, 0)); const sh = ball(.2, shoe, 0, -.47, .08, .82, .56, 1.35); kn.add(sh); L.add(kn); body.add(L);
+    const L = new THREE.Group(); L.position.set(s * .2 * o.wide, 1.0, 0); const th = mesh(new THREE.CapsuleGeometry(.165, .3, 6, 16), legs, 0, -.2, 0); L.add(th); const kn = new THREE.Group(); kn.position.y = -.42; kn.add(mesh(new THREE.CapsuleGeometry(.145, .26, 6, 16), legs, 0, -.18, 0)); if (o.kicks) kicks(o.kicks, shoe).forEach((m) => kn.add(m)); else kn.add(ball(.2, shoe, 0, -.47, .08, .82, .56, 1.35)); L.add(kn); body.add(L);
     const A = new THREE.Group(); A.position.set(s * .47 * o.wide, 1.8, 0); const up = mesh(new THREE.CapsuleGeometry(.13, .26, 6, 16), o.sleeve > .4 ? top : skin, 0, -.17, 0); A.add(up); if (o.sleeve <= .4) A.add(mesh(new THREE.CapsuleGeometry(.165, .07, 6, 16), top, 0, -.03, 0)); const el = new THREE.Group(); el.position.y = -.38; const fa = mesh(new THREE.CapsuleGeometry(.112, .22, 6, 16), o.sleeve > .8 ? top : skin, 0, -.13, 0); el.add(fa); if (o.sleeve === .82) { fa.material = skin; el.add(mesh(new THREE.CylinderGeometry(.135, .13, .2, 18), top, 0, -.03, 0)); } el.add(ball(.125, o.sleeve > .8 ? (o.sleeve === .82 ? skin : top) : skin, 0, 0, 0)); el.add(ball(.125, skin, 0, -.36, 0, .9, 1.1, .75)); el.add(ball(.05, skin, -s * .09, -.33, .06)); A.add(el); A.rotation.z = s * .16; body.add(A); limbs[s] = { L, kn, A, el };
   }
   // head

@@ -23,6 +23,10 @@ Students never type free text here. Feed lines are built by the script from a fi
 - Remove someone: set Status to `removed`.
 - After a change to `Code.gs`: Deploy, Manage deployments, edit, New version.
 
+## Staff Dash scores
+
+`Code.gs` keeps each player's best Staff Dash run and shows it to everyone (the `dash` line in `GAMES`; every 40 points in the game is 1 van point, up to 300). The guide hides the shared list until the deployed script reports that it knows `dash`, so deploy this version of `Code.gs` to turn it on.
+
 ## Testing without Google
 
 `node tools/crosscon-hub/test.js` runs the real `Code.gs` against in-memory stand-ins for Google's services. `node tools/crosscon-hub/harness.js 8790` serves it locally.

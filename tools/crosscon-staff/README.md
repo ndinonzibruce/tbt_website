@@ -14,3 +14,5 @@ Build `crosscon27/dash.js` from the repo root, with `three@0.170` and `esbuild` 
 Open it with `CC27Dash.open({ calm, back, onClose })`. Its styles are the "Staff Dash" part of `crosscon27/hud.css`.
 
 `crosscon27/dash-entry.js` puts its row under "Games and fun" in the guide. After a rebuild, bump `dash.js?v=` there and in `sw.js`, and `GUIDE_VERSION`.
+
+Street voices ("Ouch!", "Eish!") are in `sound.js` (`SPEECH`) and their words in `dash.src.js` (`CRIES`, `LOCALS`). Shoes are in `staff.js` (`kicks`). `opts.scores` connects the game to the Games Hub board.

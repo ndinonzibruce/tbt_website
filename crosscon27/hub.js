@@ -26,7 +26,8 @@
     bookOrder: { name: "Book order race", per: 10, cap: 20 }, verse: { name: "Verse memory", per: 1, cap: 300 },
     bingo: { name: "Bingo", per: 1, cap: 200 }, wordsearch: { name: "Word search", per: 5, cap: 30 },
     hunt: { name: "Scavenger hunt", per: 1, cap: 250 }, unscramble: { name: "Unscramble", per: 5, cap: 20 },
-    streak: { name: "Daily streak", per: 10, cap: 10 }
+    streak: { name: "Daily streak", per: 10, cap: 10 },
+    dash: { name: "Staff Dash", div: 40, max: 300, cap: 40000 } // units are the best score
   };
   var REACT = { fire: "\uD83D\uDD25", clap: "\uD83D\uDC4F", laugh: "\uD83D\uDE02", pray: "\uD83D\uDE4F", wow: "\uD83D\uDE2E" };
 
@@ -98,11 +99,17 @@
     u.bingo = bs ? parseInt(bs.textContent, 10) || 0 : 0; u.wordsearch = ws; u.hunt = hu ? parseInt(hu.textContent, 10) || 0 : 0; u.unscramble = un;
     var days = store.json("hub:days", []); if (days.indexOf(today()) < 0) { days.push(today()); store.put("hub:days", days); }
     u.streak = Math.min(days.length, GAMES.streak.cap);
+    u.dash = dashOn() ? dashBest() : 0;
     var vs = 0; Object.keys(verseBest).forEach(function (k) { vs += verseBest[k]; }); u.verse = Math.min(vs, GAMES.verse.cap);
     Object.keys(GAMES).forEach(function (k) { u[k] = Math.max(0, Math.min(Math.floor(u[k] || 0), GAMES[k].cap)); });
     return u;
   }
-  function points(u) { var t = 0; Object.keys(GAMES).forEach(function (k) { t += (u[k] || 0) * GAMES[k].per; }); return t; }
+  function points(u) { var t = 0; Object.keys(GAMES).forEach(function (k) { var g = GAMES[k], n = u[k] || 0; t += g.div ? Math.min(g.max, Math.floor(n / g.div)) : n * g.per; }); return t; }
+  // Staff Dash: the best score on this phone, and the shared list. Off until the server says it knows the game.
+  function dashOn() { return !!(board && board.games && board.games.indexOf("dash") > -1); }
+  function dashBest() { var m = 0; try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k.indexOf("cc27-dash-best-") === 0) m = Math.max(m, +localStorage.getItem(k) || 0); } } catch (e) {} return m; }
+  function dashTop() { return !dashOn() ? [] : board.players.filter(function (p) { return p.g && p.g.dash > 0; }).map(function (p) { return { name: p.name, van: vanLabel(p.van), score: p.g.dash, me: !!me && p.name === me.name }; }).sort(function (a, b) { return b.score - a.score; }); }
+  function commas(n) { return Number(n).toLocaleString("en-US"); }
   function setUnit(k, v) { units[k] = Math.min(Math.max(units[k] || 0, v), GAMES[k].cap); store.put("hub:units", units); refreshMine(); sync(); }
 
   // ---------- server ----------
@@ -134,7 +141,7 @@
   }
   function loadBoard() {
     if (!cfg.url) return;
-    call("board", {}, false).then(function (res) { if (res && res.ok) { board = res; drawBoard(); } }).catch(function () {});
+    call("board", {}, false).then(function (res) { if (res && res.ok) { var was = dashOn(); board = res; if (!was && dashOn()) refreshMine(); drawBoard(); document.dispatchEvent(new Event("cc27board")); } }).catch(function () {});
   }
   function setStatus(t, bad) { if (ui.status) { ui.status.textContent = t; ui.status.classList.toggle("is-bad", !!bad); } }
 
@@ -222,6 +229,13 @@
     board.players.slice(0, 10).forEach(function (p) {
       var li = el("li", me && p.name === me.name ? "is-me" : ""); li.innerHTML = '<span>' + esc(p.name) + '</span><span class="hp-van">' + esc(vanLabel(p.van)) + '</span><b>' + p.points + '</b>'; ol.appendChild(li);
     }); if (!board.players.length) ol.appendChild(el("li", "", "No one has joined yet. Be first.")); ui.board.appendChild(ol);
+    var runs = dashTop();
+    if (runs.length) {
+      ui.board.appendChild(el("h3", "", "Staff Dash best runs"));
+      var dl = el("ol", "hub-players");
+      runs.slice(0, 10).forEach(function (p) { var li = el("li", p.me ? "is-me" : ""); li.innerHTML = "<span>" + esc(p.name) + '</span><span class="hp-van">' + esc(p.van) + "</span><b>" + commas(p.score) + "</b>"; dl.appendChild(li); });
+      ui.board.appendChild(dl);
+    }
     // feed
     ui.feedWrap.hidden = false; ui.feed.innerHTML = "";
     if (!board.feed.length) ui.feed.appendChild(el("li", "hub-empty", "Nothing yet. Play a game and you'll show up here."));
@@ -313,5 +327,5 @@
     });
   }
 
-  window.CC27Hub = { mount: mount, _accuracy: accuracy };
+  window.CC27Hub = { mount: mount, dash: { on: dashOn, top: dashTop, me: function () { return me ? me.name : ""; }, ran: function () { if (!cfg.url) return; if (me && dashOn()) sync(); else loadBoard(); } }, _accuracy: accuracy };
 })();
