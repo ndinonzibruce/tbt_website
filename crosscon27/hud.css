@@ -206,12 +206,16 @@ body:has(> .d3) .notes-sheet { z-index: 80; }
 .sd-pick { position: absolute; left: 0; right: 0; bottom: 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); background: #0b0b0c; border-top: 4px solid var(--yellow); display: grid; gap: 10px; will-change: transform; }
 .sd-pick > * { width: 100%; max-width: 520px; margin: 0 auto; }
 .sd-pick h2 { font: 800 1.9rem/1 var(--display); color: var(--cream); outline: none; }
-.sd-how, .sd-line { font-size: 1rem; line-height: 1.45; color: var(--cream); }
-.sd-line { min-height: 4.35em; }
+.sd-line { font-size: 1rem; line-height: 1.45; color: var(--cream); }
+.sd-line { min-height: 5.8em; }
 .sd-line b { color: var(--yellow); }
 .sd-who { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .sd-who button { padding: 0 2px; font-size: .86rem; border: 2px solid rgba(245,242,234,.4); }
 .sd-who [aria-checked="true"] { background: var(--cream); color: #0b0b0c; border-color: var(--cream); }
+.sd-where button { font-size: clamp(.66rem, 3.05vw, .76rem); padding-inline: 2px; }
+.is-dash .d3-ask { top: calc(80px + env(safe-area-inset-top)); z-index: 2; }
+.is-dash:has(.d3-ask:not([hidden])) .sd-meter { visibility: hidden; }
+.is-dash .d3-ask div { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .sd-go { min-height: 56px; font-size: 1.05rem; background: var(--yellow); color: var(--ink-on-yellow); }
 .sd-meter { position: absolute; top: calc(72px + env(safe-area-inset-top)); left: 12px; width: 190px; padding: 7px 10px 9px; background: #0b0b0c; }
 .sd-meter p { margin: 0 0 5px; font: 700 .86rem/1.2 var(--display); color: var(--cream); }
@@ -220,6 +224,6 @@ body:has(> .d3) .notes-sheet { z-index: 80; }
 .sd-meter.is-on { background: var(--yellow); } .sd-meter.is-on p { color: var(--ink-on-yellow); } .sd-meter.is-on i { background: #c0392b; }
 .is-dash .sd-jump { flex-direction: column; gap: 0; background: var(--yellow); color: var(--ink-on-yellow); border-color: var(--yellow); }
 .is-dash .d3-pts .is-late { color: #ff9d8a; }
-.is-dash .d3-toast { top: 27%; }
+.is-dash .d3-toast { top: 38%; max-width: calc(100% - 24px); text-align: center; font-size: 1.15rem; }
 @media (min-width: 700px) { .sd-pick { right: auto; width: 400px; bottom: 24px; left: 24px; border: 2px solid var(--yellow); padding: 20px; } .is-dash .d3-end { margin: 0; left: auto; right: 24px; bottom: 24px; } }
 @media (max-height: 520px) { .sd-line { min-height: 0; } .sd-pick { bottom: 0; top: 0; align-content: center; padding: 8px 16px; } .sd-meter { top: 66px; } }

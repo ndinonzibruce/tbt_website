@@ -61,8 +61,10 @@ const WHO = {
   ashleigh: { skin: 0xf3cbb2, top: 0x7c2233, legs: 0x39404d, shoes: 0x5a3a2c, tall: .98, wide: .94, sleeve: 1 }
 };
 export const STAFF = Object.keys(WHO);
-export function makeStaff(name) {
-  const o = WHO[name], root = new THREE.Group(), body = new THREE.Group(), skin = mat(o.skin, .7), top = mat(o.top, .95), legs = mat(o.legs, .95), shoe = mat(o.shoes, .8); root.add(body);
+WHO.f1 = { top: 0xd9a02b, legs: 0x2f3a52, shoes: 0xf2efe8, tall: .94, wide: .94, sleeve: 1 }; WHO.f2 = { top: 0xb13a34, legs: 0x3a3f47, shoes: 0xf2efe8, tall: 1.02, wide: 1.04, sleeve: .82 }; WHO.f3 = { top: 0x2f7f86, legs: 0x2f3a52, shoes: 0x6b4a33, tall: .96, wide: .94, sleeve: .36 }; WHO.f4 = { top: 0x58805a, legs: 0x57503f, shoes: 0xf2efe8, tall: 1.04, wide: 1.02, sleeve: 1 };
+export const FRIENDS = ["f1", "f2", "f3", "f4"], TONES = [0x7a4a2e, 0x5e3b28, 0xf0c4a8, 0xd9a27c];
+export function makeStaff(name, skinTone, hairTone) {
+  const o = { ...WHO[name] }; if (o.skin === undefined) o.skin = skinTone; const root = new THREE.Group(), body = new THREE.Group(), skin = mat(o.skin, .7), top = mat(o.top, .95), legs = mat(o.legs, .95), shoe = mat(o.shoes, .8); root.add(body);
   // body
   const tp = [[0, 0], [.4, .01], [.45, .1], [.44, .4], [.47, .72], [.43, .95], [.27, 1.09], [.17, 1.14], [0, 1.15]].map((p) => new THREE.Vector2(p[0], p[1])); const torso = mesh(new THREE.LatheGeometry(new THREE.SplineCurve(tp).getPoints(40), 40), top, 0, .92, 0); torso.scale.set(o.wide, 1, .74); body.add(torso);
   body.add(mesh(new THREE.CylinderGeometry(.155, .17, .3, 20), skin, 0, 2.06, 0));
@@ -87,6 +89,10 @@ export function makeStaff(name) {
     const stripe = (() => { const c = document.createElement("canvas"); c.width = 128; c.height = 8; const x = c.getContext("2d"); for (let i = 0; i < 16; i++) { x.fillStyle = i % 2 ? "#e9edf4" : "#3b5480"; x.fillRect(i * 8, 0, 8, 8); } const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.repeat.x = 2.4; t.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshStandardMaterial({ map: t, side: THREE.DoubleSide, roughness: .9 }); })();
     const col = mesh(new THREE.CylinderGeometry(.27, .235, .24, 32, 1, true, .42, Math.PI * 2 - .84), stripe, 0, 2.07, 0); body.add(col); const co = mesh(new THREE.CylinderGeometry(.29, .255, .25, 32, 1, true, .5, Math.PI * 2 - 1), new THREE.MeshStandardMaterial({ color: o.top, side: THREE.DoubleSide, roughness: .95 }), 0, 2.05, -.012); body.add(co);
     body.add(tubeOn([[0, 1.99, .235], [0, 1.85, .315], [0, 1.68, .345], [0, 1.55, .345]], .02, mat(0x14233f))); body.add(mesh(new THREE.BoxGeometry(.055, .12, .03), mat(0xa65a34), 0, 1.76, .36)); body.add(mesh(new THREE.BoxGeometry(.09, .035, .01), mat(0xdfe6f0), .24, 1.6, .325));
+  }
+  if (name[0] === "f") { // friends met along the way
+    const dark = new THREE.Color(o.skin).getHSL({}).l < .22, hair = mat(hairTone, .85), css = (c, k) => "#" + new THREE.Color(o.skin).multiplyScalar(k).getHexString(); H.add(face((x) => features(x, { blush: dark ? "" : "rgba(226,115,98,.5)", iris: "#4a2a18", glow: "#8a5230", lid: css(o.skin, .88), lash: "#17100c", lashes: name === "f1" || name === "f3", brow: "#" + hair.color.clone().multiplyScalar(.8).getHexString(), browW: .036, lip: dark ? "#4a211a" : "#a4564b", crease: "rgba(120,60,45,.35)" })));
+    H.add(scalp(hair, .09, (a) => a < .7 ? .58 : a < 1.3 ? .58 - (a - .7) * .8 : a < 1.7 ? .06 : name === "f1" || name === "f3" ? -.5 : -.34)); if (name === "f1") for (const s of [-1, 1]) H.add(ball(.32, hair, s * .5, .62, -.18)); if (name === "f3") { H.add(ball(.17, hair, 0, .42, -.68)); H.add(lock([[0, .45, -.7], [0, .1, -.98], [0, -.4, -.95], [.04, -.8, -.78]], .16, .08, hair, .8, .05)); } if (name === "f4") for (let i = 0; i < 9; i++) { const u = i / 8 - .5; H.add(lock([[u * .9, .5, .5 - Math.abs(u) * .2], [u * .85, .7, .32], [u * .7, .78, 0]], .09, .06, hair, .6)); }
   }
   if (name === "caleb") {
     const hair = mat(0x6a4a30, .9); H.add(face((x) => features(x, { blush: "rgba(235,120,105,.6)", iris: "#48708c", glow: "#86b3c9", lid: "#e2ae92", lash: "#4a3222", brow: "#76553a", browW: .034, lip: "#a4564b", crease: "rgba(150,80,60,.5)" })));
