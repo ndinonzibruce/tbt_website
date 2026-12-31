@@ -1,5 +1,5 @@
 /* CrossCon27 guide: the "Right now" panel at the top. It reads the plan from the encrypted guide
-   (#nowPlan: [start, end, title, what to do, place], Central time) and follows the clock, so it works with no signal. */
+   (#nowPlan: [start, end, title, what to do, place or [button, link]], Central time) and follows the clock, so it works with no signal. */
 (function () {
   "use strict";
   var TZ = "America/Chicago", plan = [], box = null, shown = "";
@@ -22,7 +22,7 @@
       box.appendChild(el("p", "rn-top")); var h = el("h2", "", p.title); h.id = "rnTitle"; box.appendChild(h);
       var ul = el("ul", "rn-do"); p.todo.forEach(function (x) { ul.appendChild(el("li", "", x)); }); box.appendChild(ul);
       if (n) box.appendChild(el("p", "rn-next"));
-      var row = el("p", "rn-links"), pl = PLACES[p.place];
+      var row = el("p", "rn-links"), pl = Array.isArray(p.place) ? p.place : PLACES[p.place];
       if (pl) { var a = el("a", "", pl[0]); a.href = pl[1]; a.target = "_blank"; a.rel = "noopener"; row.appendChild(a); }
       var s = el("a", "", "Full schedule"); s.href = "#s08"; row.appendChild(s); box.appendChild(row);
       var rest = plan.slice(i + 1).filter(function (x) { return day(x.a) === day(t); });
