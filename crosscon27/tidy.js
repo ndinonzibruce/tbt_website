@@ -29,6 +29,7 @@
     });
 
     if (window.CC27DashEntry) CC27DashEntry.mount(root);
+    if (window.CC27Now) CC27Now.mount(root);
     var jump = $(".jump");
     if (jump) {
       jump.classList.add("quick"); jump.innerHTML = '<h2 class="jump-title">Find it fast</h2><ul></ul>';

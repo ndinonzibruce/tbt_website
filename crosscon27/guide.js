@@ -25,7 +25,7 @@
 
   function loadEnc() {
     if (enc) return Promise.resolve(enc);
-    return fetch("guide.enc.json?v=23", { cache: "no-cache" }).then(function (r) {
+    return fetch("guide.enc.json?v=24", { cache: "no-cache" }).then(function (r) {
       if (!r.ok) throw new Error("fetch");
       return r.json();
     }).then(function (j) { enc = j; return j; });
@@ -161,7 +161,7 @@
       secs.forEach(function (s) { if (s.getBoundingClientRect().top < probe) cur = s; });
       now.innerHTML = cur ? '<b>' + cur.getAttribute("data-n") + '</b>' : '';
       if (cur) now.appendChild(document.createTextNode($("h2", cur).textContent));
-      else now.textContent = "CROSSCON27 · THE TRIP GUIDE";
+      else now.textContent = (window.CC27Now && CC27Now.label()) || "CROSSCON27 · THE TRIP GUIDE";
       $$("a", list).forEach(function (a) { a.removeAttribute("aria-current"); });
       if (cur) { var m = $("a[href='#" + cur.id + "']", list); if (m) m.setAttribute("aria-current", "true"); }
     }
