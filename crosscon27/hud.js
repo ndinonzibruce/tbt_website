@@ -27,7 +27,7 @@
     buc0: T("2026-12-30T09:00:00-05:00"),   // reach Buc-ee's, mile 230
     buc1: T("2026-12-30T09:45:00-05:00"),   // back on I-70
     out1: T("2026-12-30T16:30:00-05:00"),   // arrive St. Louis (3:30 PM Central)
-    ret0: T("2027-01-02T11:30:00-05:00"),   // leave St. Louis (10:30 AM Central)
+    ret0: T("2027-01-02T11:40:00-05:00"),   // leave St. Louis (10:40 AM Central)
     ret1: T("2027-01-02T22:00:00-05:00")    // back at Old North Church
   };
 
