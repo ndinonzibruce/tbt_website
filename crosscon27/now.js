@@ -4,7 +4,7 @@
   "use strict";
   var TZ = "America/Chicago", plan = [], box = null, shown = "";
   var MAPS = "https://www.google.com/maps/", DOME = "The+Dome+at+America%27s+Center+701+Convention+Plaza+St.+Louis+MO", HOTEL = "Live!+by+Loews+St.+Louis+799+Clark+Ave+St.+Louis+MO";
-  var PLACES = { dome: ["Walk to the Dome", MAPS + "dir/?api=1&destination=" + DOME + "&travelmode=walking"], hotel: ["Walk to the hotel", MAPS + "dir/?api=1&destination=" + HOTEL + "&travelmode=walking"], stream: ["Watch the stream", "https://www.crosscon.com/"] };
+  var PLACES = { dome: ["Walk to the Dome", MAPS + "dir/?api=1&destination=" + DOME + "&travelmode=walking"], hotel: ["Walk to the hotel", MAPS + "dir/?api=1&destination=" + HOTEL + "&travelmode=walking"], stream: ["Watch the stream", "https://www.crosscon.com/livestream"] };
   function clock() { // for testing: ?hudtime=2026-12-31T14:30:00-06:00
     var q = /[?&]hudtime=([^&]+)/.exec(location.search), t = q && Date.parse(decodeURIComponent(q[1])); return t || Date.now();
   }
@@ -37,7 +37,7 @@
     if (n) { var e = box.querySelector(".rn-next"); e.textContent = ""; e.appendChild(el("b", "", "Next, " + (day(n.a) === day(t) ? "" : day(n.a) + " ") + hm(n.a) + ":")); e.appendChild(document.createTextNode(" " + n.title)); }
   }
   function mount(root) {
-    var src = root.querySelector("#nowPlan"), first = root.querySelector(".dash-top") || root.querySelector(".billboard"); if (!src || !first || box) return;
+    var src = root.querySelector("#nowPlan"), first = root.querySelector(".wt") || root.querySelector(".dash-top") || root.querySelector(".billboard"); if (!src || !first || box) return;
     try { plan = JSON.parse(src.getAttribute("data-plan")).map(function (r) { return { a: Date.parse(r[0] + ":00-06:00"), b: Date.parse(r[1] + ":00-06:00"), title: r[2], todo: r[3], place: r[4] }; }); } catch (e) { return; }
     box = el("section", "right-now"); box.setAttribute("aria-labelledby", "rnTitle"); box.hidden = true; first.parentNode.insertBefore(box, first);
     // the "before we leave" reminder is done once the vans have left

@@ -29,6 +29,7 @@
     });
 
     if (window.CC27DashEntry) CC27DashEntry.mount(root);
+    if (window.CC27Watch) CC27Watch.mount(root);
     if (window.CC27Now) CC27Now.mount(root);
     var jump = $(".jump");
     if (jump) {
