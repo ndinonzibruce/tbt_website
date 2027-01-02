@@ -1,4 +1,4 @@
-/* CrossCon27 guide: the Staff Dash banner in the header and its row under "Games and fun". Loads dash.js only when it is tapped. */
+/* CrossCon27 guide: the Staff Dash row under "Games and fun". Loads dash.js only when it is tapped. */
 (function () {
   "use strict";
   var SRC = "dash.js?v=3", live = null, loading = null;
@@ -24,16 +24,6 @@
     row.innerHTML = '<button type="button"><svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg><span><b>Staff Dash</b>Run through St. Louis, Youngstown, Bulawayo or Lebanon</span></button><p role="status"></p>';
     first.parentNode.insertBefore(row, first);
     wire(row.firstChild, row.lastChild);
-    // and a banner in the header, above the hero
-    var board = root.querySelector(".billboard.is-drive");
-    if (board) {
-      var top = document.createElement("div"); top.className = "dash-top";
-      top.innerHTML = '<button type="button"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg><span><small role="status">New game</small><b>Staff Dash</b></span><img src="img/dash-cast.webp" width="560" height="200" alt=""></button>';
-      board.parentNode.insertBefore(top, board); board.classList.add("has-dash"); wire(top.firstChild, top.querySelector("small"));
-      // once people have shared scores, the banner shows the one to beat
-      var beat = function () { var t = window.CC27Hub && CC27Hub.dash && CC27Hub.dash.top()[0]; if (t && !live && !top.firstChild.disabled) top.querySelector("small").textContent = "To beat: " + t.score.toLocaleString("en-US"); };
-      beat(); document.addEventListener("cc27board", beat);
-    }
     addEventListener("popstate", function () { if (live) live.close(); });
   }
   window.CC27DashEntry = { mount: mount };

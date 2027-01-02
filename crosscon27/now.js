@@ -37,7 +37,7 @@
     if (n) { var e = box.querySelector(".rn-next"); e.textContent = ""; e.appendChild(el("b", "", "Next, " + (day(n.a) === day(t) ? "" : day(n.a) + " ") + hm(n.a) + ":")); e.appendChild(document.createTextNode(" " + n.title)); }
   }
   function mount(root) {
-    var src = root.querySelector("#nowPlan"), first = root.querySelector(".wt") || root.querySelector(".dash-top") || root.querySelector(".billboard"); if (!src || !first || box) return;
+    var src = root.querySelector("#nowPlan"), first = root.querySelector(".wt") || root.querySelector(".billboard"); if (!src || !first || box) return;
     try { plan = JSON.parse(src.getAttribute("data-plan")).map(function (r) { return { a: Date.parse(r[0] + ":00-06:00"), b: Date.parse(r[1] + ":00-06:00"), title: r[2], todo: r[3], place: r[4] }; }); } catch (e) { return; }
     box = el("section", "right-now"); box.setAttribute("aria-labelledby", "rnTitle"); box.hidden = true; first.parentNode.insertBefore(box, first);
     // the "before we leave" reminder is done once the vans have left
