@@ -25,7 +25,7 @@
 
   function loadEnc() {
     if (enc) return Promise.resolve(enc);
-    return fetch("guide.enc.json?v=27", { cache: "no-cache" }).then(function (r) {
+    return fetch("guide.enc.json?v=28", { cache: "no-cache" }).then(function (r) {
       if (!r.ok) throw new Error("fetch");
       return r.json();
     }).then(function (j) { enc = j; return j; });
@@ -180,7 +180,7 @@
     ["John Musyimi", "Session 3 · Fri Jan 1, 9:30 AM CT", "On the church"],
     ["Kevin DeYoung", "Session 3 · Fri Jan 1, 9:30 AM CT", "Unity, truth and love"],
     ["Ryan Fullerton", "Session 4 · Fri Jan 1, 7:00 PM CT", "Investing This Day for That Day"],
-    ["David Platt", "Session 5 · Sat Jan 2, 1:00 PM CT", "Going to the ends of the earth (we stream it in the van)"]
+    ["David Platt", "Session 5 · Sat Jan 2, stream starts about 2:30 PM CT", "Going to the ends of the earth (we stream it in the van)"]
   ];
   // Central Time is UTC-6 in January; the van leaves at 5:30 AM Eastern, which is 10:30 UTC.
   var CAL = [
@@ -195,7 +195,7 @@
     ["CROSS Session 4: Ryan Fullerton", "2027-01-02T01:00:00Z", "2027-01-02T03:30:00Z"],
     ["CROSS Hymn sing with Matt Boswell", "2027-01-02T03:30:00Z", "2027-01-02T04:30:00Z"],
     ["CROSS Saturday breakouts (two slots), then we hit the road", "2027-01-02T14:30:00Z", "2027-01-02T17:30:00Z"],
-    ["CROSS Session 5: David Platt (livestream in the van)", "2027-01-02T19:00:00Z", "2027-01-02T21:30:00Z"]
+    ["CROSS Session 5: David Platt (livestream in the van)", "2027-01-02T20:30:00Z", "2027-01-02T21:30:00Z"]
   ];
   var DAILY = [
     // [start date (local, yyyy-mm-dd), label, reference, verse, prompt]
